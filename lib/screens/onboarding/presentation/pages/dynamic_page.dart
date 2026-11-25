@@ -23,7 +23,6 @@ import 'package:rive/rive.dart';
 import 'dart:io' show Platform;
 
 import '../../../../core/utils/participant_experiment_details.dart';
-import '../../../../l10n/app_localizations.dart';
 
 class DynamicOnBoardingHub extends StatefulWidget {
   const DynamicOnBoardingHub({super.key});
@@ -189,7 +188,7 @@ class _DynamicOnBoardingHubState extends State<DynamicOnBoardingHub>
             height: 24,
           ),
           Text(
-            AppLocalizations.of(context).settingsThingsUp,
+            "Setting up...",
             style: CustomTypography()
                 .headlineMedium(color: CustomColors.textWhite),
           ),
@@ -197,7 +196,7 @@ class _DynamicOnBoardingHubState extends State<DynamicOnBoardingHub>
             height: 12,
           ),
           Text(
-            AppLocalizations.of(context).hangTight,
+            "Hang tight while we set things up for you - \nalmost there!",
             textAlign: TextAlign.center,
             style: CustomTypography().bodyLarge(color: CustomColors.textWhite),
           ),
@@ -284,11 +283,28 @@ class _DynamicOnBoardingPageState extends State<DynamicOnBoardingPage> {
           text: widget.question.type == 'text' ? answer : null);
       animationURL = getAnimationAssets();
     });
+    // Rebuild so the Continue button tracks typed text.
+    textEditingController.addListener(_onTextChanged);
     super.initState();
+  }
+
+  void _onTextChanged() {
+    if (mounted) setState(() {});
+  }
+
+  /// Whether the current question has a usable answer. Text questions are
+  /// judged by the field contents; every other type by [answer].
+  bool get _hasAnswer {
+    if (widget.question.type == 'text') {
+      return textEditingController.text.trim().isNotEmpty;
+    }
+    final value = answer;
+    return value != null && value.isNotEmpty && value != '[]';
   }
 
   @override
   void dispose() {
+    textEditingController.removeListener(_onTextChanged);
     textEditingController.dispose();
     _questionTrigger?.dispose();
     super.dispose();
@@ -378,8 +394,8 @@ class _DynamicOnBoardingPageState extends State<DynamicOnBoardingPage> {
                                         ? textEditingController.text
                                         : answer)
                               },
-                          // isDisabled: answer != null || textEditingController.text.isNotEmpty,
-                          text: AppLocalizations.of(context).continueText),
+                          isDisabled: !_hasAnswer,
+                          text: "Continue"),
                     ),
                   ],
                 ),
@@ -480,7 +496,7 @@ class _DynamicOnBoardingPageState extends State<DynamicOnBoardingPage> {
         subtitle: question.subtitle,
         onChanged: (String time) {
           setState(() {
-            answer = '$time:00'; // TODO Find better way of adding seconds
+            answer = time;
           });
         },
       ));
@@ -646,7 +662,7 @@ class _DynamicWelcomeState extends State<DynamicWelcome> {
                                   padding: const EdgeInsets.only(
                                       left: 16.0, right: 16.0),
                                   child: Text(
-                                    AppLocalizations.of(context).justFewMoreQuestions,
+                                    "You’re almost done! Just a few more questions to personalize your study",
                                     style: CustomTypography().headlineLarge(
                                         color: CustomColors.textWhite),
                                   ),
@@ -677,7 +693,7 @@ class _DynamicWelcomeState extends State<DynamicWelcome> {
                         : (isIos ? 34 + 34 : 34)),
                 child: CustomFlatButton(
                   onClick: () => widget.onContinue(),
-                  text: AppLocalizations.of(context).continueText,
+                  text: "Continue",
                   color: CustomColors.fillWhite,
                   isDisabled: false,
                   textColor: CustomColors.productNormalActive,

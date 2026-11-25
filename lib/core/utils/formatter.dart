@@ -47,8 +47,8 @@ String formatDateShort(DateTime dateTime) {
 }
 
 /// Returns: Month/Day/Year
-String formatDateOnly(DateTime date) {
-  final DateFormat formatter = DateFormat('yyyy-MM-dd');
+String formatDateOnly(DateTime date, {DateFormat? format}) {
+  final DateFormat formatter = format ?? DateFormat('yyyy-MM-dd');
   return formatter.format(date);
 }
 
@@ -396,6 +396,10 @@ String formatMoney(double amount, {String? currency}) {
   );
   return formatter.format(amount);
 }
+
+/// Formats a time answer for storage and uploads, independently of locale.
+String formatTimeAnswer(TimeOfDay time) =>
+    '${twoDigits(time.hour)}:${twoDigits(time.minute)}:00';
 
 /// Convert String to TimeOfDay
 TimeOfDay timeOfDayFromString(String value) {
