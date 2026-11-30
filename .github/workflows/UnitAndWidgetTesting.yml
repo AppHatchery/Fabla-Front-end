@@ -1,10 +1,15 @@
 name: Unit and Widget Tests
 
 # PRs validate the proposed merge (required check; main is branch-protected).
-# workflow_dispatch allows manual re-runs from the Actions tab (flake triage,
-# post-secret-rotation).
+# The push to main matters for speed: a PR may only restore caches saved on its
+# own ref or on main. Without a main run nothing is ever cached on main, so
+# every new PR re-downloaded Flutter and all pub packages.
+# workflow_dispatch allows manual re-runs from the Actions tab.
 on:
   pull_request:
+    branches:
+      - main
+  push:
     branches:
       - main
   workflow_dispatch:
@@ -14,38 +19,35 @@ permissions:
   contents: read
   pull-requests: write
 
-  #cancel superseded runs on the same PR instead of stacking them.
+# Cancel superseded runs on the same PR. Runs on main always finish, so the
+# caches every PR restores from always get saved.
 concurrency:
-    group: ${{ github.workflow }}-${{ github.ref }}
-    cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
+    # The job id `test` is the required status check name — don't rename it.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       MIN_COVERAGE: "29"
+      FLUTTER_VERSION: "3.44.4"
     steps:
       - uses: actions/checkout@v6
 
+      # cache: true covers both the Flutter SDK and ~/.pub-cache (keyed on
+      # pubspec.lock), so no separate pub cache step is needed.
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.44.4'
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: 'stable'
-          cache: true # caches the Flutter SDK itself between runs
-
-      - name: Cache pub & dart_tool
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/.pub-cache
-          key: ${{ runner.os }}-pub-${{ hashFiles('**/pubspec.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-pub-
+          cache: true
 
       - name: Create .env from secrets
-        # Secrets aren't auto-exposed as shell vars
+        # .env is a declared asset in pubspec.yaml. Secrets aren't auto-exposed
+        # as shell vars.
         env:
           APIKEY: ${{ secrets.APIKEY }}
           PENDOKEY: ${{ secrets.PENDOKEY }}
@@ -56,113 +58,116 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Generate ObjectBox bindings
-        run: dart run build_runner build --delete-conflicting-outputs
+      # build_runner's asset graph is content-hashed, so a restored
+      # .dart_tool/build turns a 40-60s full build into ~1s, regenerating only
+      # outputs whose inputs changed. Keyed on the SDK and lockfile, which
+      # invalidate it.
+      - name: Cache build_runner
+        uses: actions/cache@v5
+        with:
+          path: |
+            .dart_tool/build
+            lib/objectbox.g.dart
+          key: ${{ runner.os }}-build-runner-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
 
-      # The `github` reporter annotates failing tests inline in the run log and
-      # folds output into groups; the `json` file-reporter is parsed afterwards
-      # for the step summary and PR comment. continue-on-error lets the summary
-      # and comment steps run even when tests fail — the gate step fails the job.
-      - name: Run tests with coverage
+      - name: Generate ObjectBox bindings
+        run: dart run build_runner build
+
+      # `github` reporter: inline failure annotations + grouped log output.
+      # `json` file-reporter: parsed by test_summary.py for the reports.
+      # continue-on-error lets the report steps run when tests fail; the gate
+      # step at the end is what fails the job.
+      - name: Run tests
         id: tests
         continue-on-error: true
         timeout-minutes: 10
         run: |
-          flutter test --coverage test/ \
+          flutter test test/ --no-pub --coverage \
             --reporter github \
             --file-reporter "json:test-results.json"
 
-      # `!cancelled()`: run on test failure so results still get
-      # reported, but respect cancel-in-progress — a superseded run must not keep
-      # burning minutes or overwrite the newer run's PR comment.
-      - name: Compute in-scope coverage
-        id: coverage
-        if: ${{ !cancelled() }}
-        run: |
-          sudo apt-get install -y lcov
-          COVERAGE="0"
-          LINES=""
-          if [ -f coverage/lcov.info ]; then
-            lcov --remove coverage/lcov.info \
-              'lib/**/*.g.dart' \
-              'lib/**/*.freezed.dart' \
-              'lib/objectbox.g.dart' \
-              'lib/main.dart' \
-              'lib/firebase_options.dart' \
-              'lib/theme/**' \
-              'lib/core/utils/dummy_data.dart' \
-              'lib/core/utils/errorCodes.dart' \
-              'lib/core/utils/emailFunction.dart' \
-              -o coverage/lcov.info --ignore-errors unused
-            SUMMARY=$(lcov --summary coverage/lcov.info 2>&1)
-            COVERAGE=$(echo "$SUMMARY" \
-              | grep -oP 'lines.*: \K[0-9.]+(?=%)' || echo "0")
-            LINES=$(echo "$SUMMARY" \
-              | grep -oP 'lines.*\(\K[0-9]+ of [0-9]+(?= lines\))' || echo "")
-          fi
-          echo "coverage=$COVERAGE" >> "$GITHUB_OUTPUT"
-          echo "lines=$LINES" >> "$GITHUB_OUTPUT"
-          echo "Coverage: $COVERAGE% (gate ${MIN_COVERAGE}%)"
-
-      # Build two Markdown reports: report.md (concise — sticky PR comment) and
-      # summary.md (extended — run details, slowest tests, per-file breakdown)
-      # for the Actions run Summary page. Counts are exposed as step outputs.
-      - name: Build test report
+      # `!cancelled()`: report even when tests fail, but a superseded run must
+      # not keep burning minutes or overwrite the newer run's PR comment.
+      # Coverage excludes generated code and files that aren't unit-testable.
+      - name: Build report
         id: report
         if: ${{ !cancelled() }}
         run: |
-          python3 .github/scripts/test_summary.py \
-            test-results.json report.md \
-            "${{ steps.coverage.outputs.coverage }}" "${MIN_COVERAGE}" \
+          python3 .github/scripts/test_summary.py test-results.json \
+            --lcov coverage/lcov.info \
+            --exclude 'lib/**/*.g.dart' \
+            --exclude 'lib/**/*.freezed.dart' \
+            --exclude 'lib/objectbox.g.dart' \
+            --exclude 'lib/main.dart' \
+            --exclude 'lib/firebase_options.dart' \
+            --exclude 'lib/theme/**' \
+            --exclude 'lib/core/utils/dummy_data.dart' \
+            --exclude 'lib/core/utils/errorCodes.dart' \
+            --exclude 'lib/core/utils/emailFunction.dart' \
+            --min-coverage "$MIN_COVERAGE" \
+            --tests-outcome "${{ steps.tests.outcome }}" \
+            --commit "${{ github.event.pull_request.head.sha || github.sha }}" \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --comment-out report.md \
             --summary-out summary.md \
-            --lines "${{ steps.coverage.outputs.lines }}" \
             >> "$GITHUB_OUTPUT"
           cat summary.md >> "$GITHUB_STEP_SUMMARY"
 
-      # Upsert a single sticky comment on the PR (first-party github-script, no
-      # third-party action). Matched by the hidden marker so re-runs update it.
-      - name: Comment results on the PR
+      # One sticky comment per PR, found by its hidden marker so re-runs update
+      # it. Fork PRs get a read-only token, so a 403 is a warning, not a failure.
+      - name: Comment on PR
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         uses: actions/github-script@v9
         with:
           script: |
             const fs = require('fs');
             const marker = '<!-- unit-widget-tests -->';
-            const body = marker + '\n' + fs.readFileSync('report.md', 'utf8');
+            const body = `${marker}\n${fs.readFileSync('report.md', 'utf8')}`;
             const { owner, repo } = context.repo;
             const issue_number = context.issue.number;
-            const { data: comments } = await github.rest.issues.listComments({
+            const comments = await github.paginate(github.rest.issues.listComments, {
               owner, repo, issue_number, per_page: 100,
             });
-            const existing = comments.find(
-              (c) => c.body && c.body.includes(marker)
-            );
-            if (existing) {
-              await github.rest.issues.updateComment({
-                owner, repo, comment_id: existing.id, body,
-              });
-            } else {
-              await github.rest.issues.createComment({
-                owner, repo, issue_number, body,
-              });
+            const existing = comments.find((c) => (c.body || '').includes(marker));
+            try {
+              if (existing) {
+                await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+              } else {
+                await github.rest.issues.createComment({ owner, repo, issue_number, body });
+              }
+            } catch (error) {
+              if (error.status !== 403) throw error;
+              core.warning('No permission to comment (expected on fork PRs); see the run summary.');
             }
 
-      # Single place the job actually fails: tests must pass AND coverage must
-      # meet the gate. Reasons are emitted as ::error:: annotations.
+      # The only step that fails the job. The `github` reporter already adds a
+      # "N passed, M failed" annotation, so this only annotates what it can't:
+      # low coverage, or a test run that died outside any test.
       - name: Enforce results and coverage gate
         if: ${{ !cancelled() }}
+        env:
+          TESTS_OUTCOME: ${{ steps.tests.outcome }}
+          FAILED: ${{ steps.report.outputs.failed }}
+          COVERAGE: ${{ steps.report.outputs.coverage }}
+          COVERED: ${{ steps.report.outputs.covered }}
+          LINES: ${{ steps.report.outputs.lines }}
+          NEEDED: ${{ steps.report.outputs.needed }}
+          COVERAGE_OK: ${{ steps.report.outputs.coverage_ok }}
         run: |
           ok=1
-          if [ "${{ steps.tests.outcome }}" != "success" ]; then
-            echo "::error::${{ steps.report.outputs.failed }} test(s) failed — see the job summary and PR comment."
+          if [ "$TESTS_OUTCOME" != "success" ]; then
             ok=0
+            if [ "${FAILED:-0}" -eq 0 ]; then
+              echo "::error::flutter test failed outside any test (build error, timeout or crash). See the Run tests step log."
+            fi
           fi
-          COVERAGE="${{ steps.coverage.outputs.coverage }}"
-          if ! awk "BEGIN {exit !($COVERAGE >= $MIN_COVERAGE)}"; then
-            echo "::error::Coverage $COVERAGE% is below the gate of ${MIN_COVERAGE}%."
+          if [ "$COVERAGE_OK" != "true" ]; then
             ok=0
+            if [ -z "$LINES" ] || [ "$LINES" -eq 0 ]; then
+              echo "::error::Coverage was not measured: coverage/lcov.info is missing or empty."
+            else
+              echo "::error::Coverage ${COVERAGE}% is below the ${MIN_COVERAGE}% gate: ${COVERED}/${LINES} lines covered, ${NEEDED} needed."
+            fi
           fi
-          if [ "$ok" -ne 1 ]; then
-            exit 1
-          fi
-          echo "All tests passed; coverage $COVERAGE% >= ${MIN_COVERAGE}%."
+          [ "$ok" -eq 1 ] || exit 1
+          echo "All tests passed; coverage ${COVERAGE}% (${COVERED}/${LINES} lines) meets the ${MIN_COVERAGE}% gate."
