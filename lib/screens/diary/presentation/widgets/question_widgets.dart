@@ -28,6 +28,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:video_player/video_player.dart';
 
 import 'package:audio_diaries_flutter/core/utils/device_appInfo.dart';
+import '../../../../core/usecases/font_scaler_detector_and_adjuster.dart';
 import '../../../../core/utils/statuses.dart';
 import '../../../../theme/components/time_picker.dart';
 import '../../../../theme/custom_colors.dart';
@@ -97,6 +98,7 @@ class _SliderQuestionCardState extends State<SliderQuestionCard> {
             widget.isSliderEnabled
                 ? SizedBox.shrink()
                 : Text(
+                    textScaler: getAdaptiveTextScaler(context),
                     "Selected value: ${_value.round().toString()}",
                     style: CustomTypography().titleSmall(),
                   ),
@@ -124,11 +126,11 @@ class _SliderQuestionCardState extends State<SliderQuestionCard> {
                           : CustomColors.fillDisabled,
                       inactiveTrackColor: CustomColors.fillDisabled,
                       activeTickMarkColor: CustomColors.productNormal,
-                      inactiveTickMarkColor:
-                          CustomColors.textNormalContent.withOpacity(0.35),
+                      inactiveTickMarkColor: CustomColors.textNormalContent
+                          .withValues(alpha: 0.35),
                       overlayShape: SliderComponentShape.noOverlay,
                       valueIndicatorColor: CustomColors.productNormal,
-                      trackHeight: 4,
+                      trackHeight: getAdaptiveTextScaler(context).scale(4),
                       valueIndicatorTextStyle: CustomTypography()
                           .bodyLarge(color: CustomColors.textWhite)),
                   child: Slider(
@@ -170,6 +172,7 @@ class _SliderQuestionCardState extends State<SliderQuestionCard> {
           children: [
             Expanded(
               child: Text(
+                textScaler: getAdaptiveTextScaler(context),
                 widget.scaleMinText ?? '',
                 textAlign: TextAlign.start,
                 style: CustomTypography().bodyLarge(color: widget.colorFont),
@@ -177,6 +180,7 @@ class _SliderQuestionCardState extends State<SliderQuestionCard> {
             ),
             Expanded(
               child: Text(
+                textScaler: getAdaptiveTextScaler(context),
                 widget.scaleMaxText ?? '',
                 textAlign: TextAlign.end,
                 style: CustomTypography().bodyLarge(color: widget.colorFont),
@@ -241,7 +245,7 @@ class _MultipleQuestionState extends State<MultipleQuestion> {
               child: Material(
                   color: Colors.transparent,
                   child: CheckboxListTile(
-                    title: Text(
+                    title: WordSafeText(
                       widget.options[index],
                       style: CustomTypography().button(
                           color:
@@ -275,6 +279,8 @@ class _MultipleQuestionState extends State<MultipleQuestion> {
                         });
                       }
                     },
+                    checkboxScaleFactor:
+                        getAdaptiveTextScaler(context).scale(1),
                   ))),
           const SizedBox(
             height: 12,
@@ -329,7 +335,7 @@ class _RadioQuestionState extends State<RadioQuestion> {
               child: Material(
                   color: Colors.transparent,
                   child: RadioListTile<String>(
-                    title: Text(
+                    title: WordSafeText(
                       widget.options[index],
                       style: CustomTypography().button(
                           color: !widget.disabled
@@ -351,6 +357,7 @@ class _RadioQuestionState extends State<RadioQuestion> {
                         widget.onChanged(value);
                       }
                     },
+                    radioScaleFactor: getAdaptiveTextScaler(context).scale(1),
                   ))),
           const SizedBox(
             height: 12,
@@ -535,7 +542,8 @@ class _AudioTextCardState extends State<AudioTextCard> {
                                   width: 65,
                                   child: Divider(
                                     color: Color(0xFFB0B0B0),
-                                    thickness: 1,
+                                    thickness:
+                                        getAdaptiveTextScaler(context).scale(1),
                                   )),
                               SizedBox(width: 24),
                               Text(
@@ -551,7 +559,8 @@ class _AudioTextCardState extends State<AudioTextCard> {
                                   width: 65,
                                   child: Divider(
                                     color: Color(0xFFB0B0B0),
-                                    thickness: 1,
+                                    thickness:
+                                        getAdaptiveTextScaler(context).scale(1),
                                   )),
                             ]),
                         CustomTextAnswerButton(
@@ -581,7 +590,7 @@ class _RadioQuestionSummaryState extends State<RadioQuestionSummary> {
   @override
   Widget build(BuildContext context) {
     return RadioListTile<String>(
-      title: Text(
+      title: WordSafeText(
         widget.selectedOption ?? "",
         style: CustomTypography()
             .bodyLarge(color: CustomColors.textSecondaryContent),
@@ -591,6 +600,7 @@ class _RadioQuestionSummaryState extends State<RadioQuestionSummary> {
       value: widget.selectedOption ?? "",
       groupValue: widget.selectedOption,
       onChanged: (String? value) {},
+      radioScaleFactor: getAdaptiveTextScaler(context).scale(1),
     );
     // },
     // );
@@ -616,7 +626,7 @@ class _MultipleQuestionSummaryState extends State<MultipleQuestionSummary> {
       itemCount: widget.answers.length,
       itemBuilder: (context, index) {
         return CheckboxListTile(
-          title: Text(
+          title: WordSafeText(
             widget.answers[index],
             style: CustomTypography()
                 .bodyLarge(color: CustomColors.textSecondaryContent),
@@ -626,6 +636,7 @@ class _MultipleQuestionSummaryState extends State<MultipleQuestionSummary> {
           controlAffinity: ListTileControlAffinity.leading,
           value: true,
           onChanged: (bool? value) {},
+          checkboxScaleFactor: getAdaptiveTextScaler(context).scale(1),
         );
       },
     );
@@ -754,6 +765,7 @@ class _FreeTextQuestionSummaryState extends State<FreeTextQuestionSummary> {
             ]),
         child: ListTile(
           title: Text(
+            textScaler: getAdaptiveTextScaler(context),
             widget.answer,
             style: CustomTypography()
                 .bodyLarge(color: CustomColors.textSecondaryContent),
@@ -885,11 +897,12 @@ class _WebViewResponseCardState extends State<WebViewResponseCard> {
                 spacing: 24,
                 children: [
                   SizedBox(
-                    height: 160,
-                    width: 160,
+                    height: getAdaptiveTextScaler(context).scale(160),
+                    width: getAdaptiveTextScaler(context).scale(160),
                     child: Image.asset("assets/images/icons/check_circle.png"),
                   ),
                   RichText(
+                    textScaler: getAdaptiveTextScaler(context),
                     textAlign: TextAlign.center,
                     text: TextSpan(
                       children: [
@@ -950,6 +963,12 @@ class TimerWidget extends StatefulWidget {
   final bool playbackControls;
   final bool userInteraction;
   final bool? showLiveUpdates;
+
+  /// 1-based position of this question and the diary's question count, shown
+  /// as "Q5 of 8" on the Android Live Update notification and the iOS Live
+  /// Activity.
+  final int? questionNumber;
+  final int? questionCount;
   final void Function(String) respond;
   final Function(Function) addToPreFunction;
 
@@ -959,6 +978,8 @@ class TimerWidget extends StatefulWidget {
     required this.playbackControls,
     required this.userInteraction,
     this.showLiveUpdates = true,
+    this.questionNumber,
+    this.questionCount,
     required this.respond,
     required this.addToPreFunction,
   });
@@ -1003,8 +1024,14 @@ class _TimerWidgetState extends State<TimerWidget>
   void initState() {
     super.initState();
 
-    _liveUpdate =
-        TimerLiveUpdateService(enabled: widget.showLiveUpdates ?? true);
+    _liveUpdate = TimerLiveUpdateService(
+      enabled: widget.showLiveUpdates ?? true,
+      questionNumber: widget.questionNumber,
+      questionCount: widget.questionCount,
+      playbackControls: widget.playbackControls,
+      // The notification's and Live Activity's button does what the sheet's does.
+      onTogglePause: _onNotificationTogglePause,
+    )..attach();
 
     WidgetsBinding.instance.addObserver(this);
 
@@ -1068,6 +1095,7 @@ class _TimerWidgetState extends State<TimerWidget>
     WidgetsBinding.instance.removeObserver(this);
 
     _timer?.cancel();
+    _liveUpdate.detach();
     _liveUpdate.end();
     _shakeController.dispose();
     _remainingNotifier.dispose();
@@ -1093,7 +1121,20 @@ class _TimerWidgetState extends State<TimerWidget>
       total: duration,
       remaining: remaining,
       isPaused: isPaused,
+      questionNumber: widget.questionNumber,
+      questionCount: widget.questionCount,
+      playbackControls: widget.playbackControls,
     );
+  }
+
+  /// Pause/Resume tapped on the Android notification or the iOS Live
+  /// Activity — same path as the modal's button, so the alarm, Live Activity
+  /// and notification all follow.
+  void _onNotificationTogglePause() {
+    if (!mounted || !widget.playbackControls) return;
+    if (!isRunning && !isPaused) return;
+    _pauseResumeTimer();
+    _refreshModal();
   }
 
   void _startTimer() {
@@ -1381,8 +1422,10 @@ class _TimerWidgetState extends State<TimerWidget>
         loopAudio: false,
         vibrate: false,
         volumeSettings: VolumeSettings.staircaseFade(
+          // VolumeFadeStep.time is the offset from alarm start, not a delta,
+          // so each step must be later than the previous one.
           fadeSteps: List.generate(
-              10, (i) => VolumeFadeStep(Duration(seconds: 3), 0.1 + (i * 0.1))),
+              10, (i) => VolumeFadeStep(Duration(seconds: 3 * i), 0.1 + (i * 0.1))),
           volume: 1.0,
         ),
         warningNotificationOnKill: Platform.isIOS,
@@ -1472,13 +1515,15 @@ class _TimerWidgetState extends State<TimerWidget>
             child: Text(
               "$pickerMinutes min ${pickerSeconds.toString().padLeft(2, '0')} sec",
               style: CustomTypography().titleMedium(
-                  color: CustomColors.textNormalContent.withOpacity(0.64)),
+                  color:
+                      CustomColors.textNormalContent.withValues(alpha: 0.64)),
             ),
           ),
           IconButton(
             onPressed: widget.userInteraction ? _showMinuteSecondPicker : null,
             icon: widget.userInteraction
                 ? const Icon(
+                    applyTextScaling: true,
                     Icons.edit_outlined,
                     color: CustomColors.productNormal,
                   )
@@ -1553,6 +1598,7 @@ class _VisualResponseWidgetState extends State<VisualResponseWidget> {
                         onClick: () => showModal(isImage: true),
                         children: [
                           Icon(
+                            applyTextScaling: true,
                             CupertinoIcons.camera_fill,
                             color: CustomColors.fillWhite,
                             size: 24,
@@ -1560,12 +1606,16 @@ class _VisualResponseWidgetState extends State<VisualResponseWidget> {
                           const SizedBox(
                             width: 8,
                           ),
-                          Text(
-                            widget.prompt.answer?.recordings.isNotEmpty ?? false
-                                ? 'Add Another Picture'
-                                : 'Take a Picture',
-                            style: CustomTypography()
-                                .button(color: CustomColors.textWhite),
+                          Flexible(
+                            child: Text(
+                              maxLines: 3,
+                              widget.prompt.answer?.recordings.isNotEmpty ??
+                                      false
+                                  ? 'Add Another Picture'
+                                  : 'Take a Picture',
+                              style: CustomTypography()
+                                  .button(color: CustomColors.textWhite),
+                            ),
                           )
                         ],
                       )
@@ -1576,6 +1626,7 @@ class _VisualResponseWidgetState extends State<VisualResponseWidget> {
                         onClick: () => showModal(isImage: false),
                         children: [
                           Icon(
+                            applyTextScaling: true,
                             CupertinoIcons.camera_fill,
                             color: CustomColors.fillWhite,
                             size: 24,
@@ -1583,13 +1634,17 @@ class _VisualResponseWidgetState extends State<VisualResponseWidget> {
                           const SizedBox(
                             width: 8,
                           ),
-                          Text(
-                            widget.prompt.answer?.recordings.isNotEmpty ?? false
-                                ? 'Add Another Video'
-                                : 'Take a Video',
-                            style: CustomTypography()
-                                .button(color: CustomColors.textWhite),
-                          )
+                          Flexible(
+                            child: Text(
+                              widget.prompt.answer?.recordings.isNotEmpty ??
+                                      false
+                                  ? 'Add Another Video'
+                                  : 'Take a Video',
+                              maxLines: 3,
+                              style: CustomTypography()
+                                  .button(color: CustomColors.textWhite),
+                            ),
+                          ),
                         ],
                       )
                     : const SizedBox.shrink(),
@@ -1764,6 +1819,7 @@ class _MediaPreviewState extends State<MediaPreview> {
                                       shape: BoxShape.circle,
                                       color: Color(0xFF616161)),
                                   child: Icon(
+                                    applyTextScaling: true,
                                     Icons.remove,
                                     size: 28,
                                     color: CustomColors.fillWhite,
@@ -2192,6 +2248,7 @@ class _VideoViewerState extends State<VideoViewer> {
                             padding:
                                 EdgeInsets.only(left: videoPlaying ? 0 : 4.0),
                             child: Icon(
+                              applyTextScaling: true,
                               videoPlaying
                                   ? CupertinoIcons.pause_fill
                                   : CupertinoIcons.play_arrow_solid,

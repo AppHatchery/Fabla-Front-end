@@ -1,5 +1,6 @@
-import 'package:audio_diaries_flutter/core/usecases/font_scaler_detector.dart';
+
 import 'package:audio_diaries_flutter/core/usecases/page_timer.dart';
+import 'package:audio_diaries_flutter/screens/onboarding/domain/repository/setup_repository.dart';
 import 'package:audio_diaries_flutter/services/pendo_service.dart';
 import 'package:audio_diaries_flutter/services/preference_service.dart';
 import 'package:audio_diaries_flutter/services/route_service.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:rive/rive.dart' as rive;
 import 'dart:io' show Platform;
 
+import '../../../../core/usecases/font_scaler_detector_and_adjuster.dart';
 import '../../../../theme/components/buttons.dart';
 import '../../../../theme/custom_colors.dart';
 import '../../../../theme/custom_typography.dart';
@@ -114,6 +116,7 @@ class _FinishPageState extends State<FinishPage> with WidgetsBindingObserver {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
+                                          textScaler: getAdaptiveTextScaler(context),
                                           "Welcome, \nLet's Get Started",
                                           style: CustomTypography()
                                               .headlineLarge(
@@ -124,6 +127,7 @@ class _FinishPageState extends State<FinishPage> with WidgetsBindingObserver {
                                           height: 16,
                                         ),
                                         Text(
+                                          textScaler: getAdaptiveTextScaler(context),
                                           "Congratulations! ${Strings.confetti} You are all set! Your participation is invaluable to our research. We're thrilled to have you on board!",
                                           style: CustomTypography().bodyLarge(
                                               color: CustomColors.textWhite),
@@ -176,6 +180,8 @@ class _FinishPageState extends State<FinishPage> with WidgetsBindingObserver {
 
   void _next(BuildContext context) async {
     await PreferenceService().setBoolPreference(key: 'setup', value: true);
+    // Onboarding just finish so skip the experiment update for today.
+    await SetupRepository().markExperimentUpToDate();
     final start = DateTime.fromMillisecondsSinceEpoch(
         await PreferenceService().getIntPreference(key: 'startDate') ?? 0);
 

@@ -2,6 +2,7 @@
 import 'dart:convert';
 import 'dart:developer' as dev;
 
+import 'package:audio_diaries_flutter/core/usecases/font_scaler_detector_and_adjuster.dart';
 import 'package:audio_diaries_flutter/core/utils/dummy_data.dart';
 import 'package:audio_diaries_flutter/services/crashlytics_service.dart';
 import 'package:audio_diaries_flutter/core/utils/statuses.dart';
@@ -395,6 +396,10 @@ String formatMoney(double amount, {String? currency}) {
   return formatter.format(amount);
 }
 
+/// Formats a time answer for storage and uploads, independently of locale.
+String formatTimeAnswer(TimeOfDay time) =>
+    '${twoDigits(time.hour)}:${twoDigits(time.minute)}:00';
+
 /// Convert String to TimeOfDay
 TimeOfDay timeOfDayFromString(String value) {
   final parts = value.split(':');
@@ -438,6 +443,7 @@ class CustomFormatterText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RichText(
+      textScaler: getAdaptiveTextScaler(context),
       text: TextSpan(
         style: CustomTypography().bodyMedium(), // Default text style
         children: _formatText(text),

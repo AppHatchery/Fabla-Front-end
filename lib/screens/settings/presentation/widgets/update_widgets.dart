@@ -9,6 +9,8 @@ import 'package:audio_diaries_flutter/theme/custom_colors.dart';
 import 'package:audio_diaries_flutter/theme/custom_typography.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/usecases/font_scaler_detector_and_adjuster.dart';
+
 class UpdateTimePicker extends StatefulWidget {
   final String title;
   final String subtitle;
@@ -33,13 +35,11 @@ class _UpdateTimePickerState extends State<UpdateTimePicker> {
   late FixedExtentScrollController minutesController;
   late FixedExtentScrollController periodController;
 
-  late MaterialLocalizations localizations;
-
   @override
   void initState() {
     _date = widget.date ?? const TimeOfDay(hour: 0, minute: 0);
     hoursController = FixedExtentScrollController(
-      initialItem: (_date.hour % 12) == 0 ? 12 : (_date.hour % 12) - 1,
+      initialItem: (_date.hour + 11) % 12,
     );
     minutesController = FixedExtentScrollController(
       initialItem: _date.minute,
@@ -52,7 +52,6 @@ class _UpdateTimePickerState extends State<UpdateTimePicker> {
 
   @override
   Widget build(BuildContext context) {
-    localizations = MaterialLocalizations.of(context);
     final width = MediaQuery.of(context).size.width;
     return SizedBox(
       width: width,
@@ -66,6 +65,7 @@ class _UpdateTimePickerState extends State<UpdateTimePicker> {
                 Expanded(
                     flex: 1,
                     child: Text(
+                      textScaler: getAdaptiveTextScaler(context),
                       "Question ${widget.index}",
                       style: CustomTypography().bodyLarge(),
                     )),
@@ -89,6 +89,7 @@ class _UpdateTimePickerState extends State<UpdateTimePicker> {
                   children: [
                     Expanded(
                       child: Text(
+                        textScaler: getAdaptiveTextScaler(context),
                         widget.title,
                         style: CustomTypography().titleLarge(),
                         textAlign: TextAlign.center,
@@ -104,6 +105,7 @@ class _UpdateTimePickerState extends State<UpdateTimePicker> {
                   children: [
                     Expanded(
                       child: Text(
+                        textScaler: getAdaptiveTextScaler(context),
                         widget.subtitle,
                         style: CustomTypography().bodyMedium(),
                         textAlign: TextAlign.center,
@@ -234,8 +236,7 @@ class _UpdateTimePickerState extends State<UpdateTimePicker> {
       _date = TimeOfDay(hour: _date.hour - 12, minute: _date.minute);
     }
 
-    Navigator.pop(context,
-        localizations.formatTimeOfDay(_date, alwaysUse24HourFormat: true));
+    Navigator.pop(context, formatTimeAnswer(_date));
   }
 }
 
@@ -281,6 +282,7 @@ class _UpdateRadioOptionsState extends State<UpdateRadioOptions> {
                 Expanded(
                     flex: 1,
                     child: Text(
+                      textScaler: getAdaptiveTextScaler(context),
                       "Question ${widget.index}",
                       style: CustomTypography().bodyLarge(),
                     )),
@@ -303,7 +305,7 @@ class _UpdateRadioOptionsState extends State<UpdateRadioOptions> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Expanded(
-                      child: Text(
+                      child: WordSafeText(
                         widget.title,
                         style: CustomTypography().titleLarge(),
                         textAlign: TextAlign.center,
@@ -318,7 +320,7 @@ class _UpdateRadioOptionsState extends State<UpdateRadioOptions> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Expanded(
-                      child: Text(
+                      child: WordSafeText(
                         widget.subtitle,
                         style: CustomTypography().bodyMedium(),
                         textAlign: TextAlign.center,
@@ -414,6 +416,7 @@ class _UpdateMultipleOptionsState extends State<UpdateMultipleOptions> {
                 Expanded(
                     flex: 1,
                     child: Text(
+                      textScaler: getAdaptiveTextScaler(context),
                       "Question ${widget.index}",
                       style: CustomTypography().bodyLarge(),
                     )),
@@ -436,7 +439,7 @@ class _UpdateMultipleOptionsState extends State<UpdateMultipleOptions> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Expanded(
-                      child: Text(
+                      child: WordSafeText(
                         widget.title,
                         style: CustomTypography().titleLarge(),
                         textAlign: TextAlign.center,
@@ -451,7 +454,7 @@ class _UpdateMultipleOptionsState extends State<UpdateMultipleOptions> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Expanded(
-                      child: Text(
+                      child: WordSafeText(
                         widget.subtitle,
                         style: CustomTypography().bodyMedium(),
                         textAlign: TextAlign.center,
@@ -555,6 +558,7 @@ class _UpdateSliderOptionState extends State<UpdateSliderOption> {
                 Expanded(
                     flex: 1,
                     child: Text(
+                      textScaler: getAdaptiveTextScaler(context),
                       "Question ${widget.index}",
                       style: CustomTypography().bodyLarge(),
                     )),
@@ -578,6 +582,7 @@ class _UpdateSliderOptionState extends State<UpdateSliderOption> {
                   children: [
                     Expanded(
                       child: Text(
+                        textScaler: getAdaptiveTextScaler(context),
                         widget.title,
                         style: CustomTypography().titleLarge(),
                         textAlign: TextAlign.center,
@@ -593,6 +598,7 @@ class _UpdateSliderOptionState extends State<UpdateSliderOption> {
                   children: [
                     Expanded(
                       child: Text(
+                        textScaler: getAdaptiveTextScaler(context),
                         widget.subtitle,
                         style: CustomTypography().bodyMedium(),
                         textAlign: TextAlign.center,
@@ -686,13 +692,12 @@ class _UpdateTextOptionState extends State<UpdateTextOption> {
             Row(
               children: [
                 Expanded(
-                    flex: 1,
                     child: Text(
-                      "Question ${widget.index}",
-                      style: CustomTypography().bodyLarge(),
-                    )),
+                  textScaler: getAdaptiveTextScaler(context),
+                  "Question ${widget.index}",
+                  style: CustomTypography().bodyLarge(),
+                )),
                 Expanded(
-                  flex: 1,
                   child: Container(
                       alignment: Alignment.centerRight,
                       child: IconButton(
@@ -709,15 +714,12 @@ class _UpdateTextOptionState extends State<UpdateTextOption> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          widget.title,
-                          style: CustomTypography().titleLarge(),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
+                    Expanded(
+                      child: WordSafeText(
+                        widget.title,
+                        style: CustomTypography().titleLarge(),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ],
                 ),
@@ -728,7 +730,7 @@ class _UpdateTextOptionState extends State<UpdateTextOption> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Expanded(
-                      child: Text(
+                      child: WordSafeText(
                         widget.subtitle,
                         style: CustomTypography().bodyMedium(),
                         textAlign: TextAlign.center,
@@ -742,6 +744,7 @@ class _UpdateTextOptionState extends State<UpdateTextOption> {
               height: 32,
             ),
             Text(
+              textScaler: getAdaptiveTextScaler(context),
               "Answer",
               style: CustomTypography().titleSmallCustom(),
             ),
@@ -822,6 +825,7 @@ class _UpdateDateOptionState extends State<UpdateDateOption> {
                 Expanded(
                     flex: 1,
                     child: Text(
+                      textScaler: getAdaptiveTextScaler(context),
                       "Question ${widget.index}",
                       style: CustomTypography().bodyLarge(),
                     )),
@@ -860,6 +864,7 @@ class _UpdateDateOptionState extends State<UpdateDateOption> {
                   children: [
                     Expanded(
                       child: Text(
+                        textScaler: getAdaptiveTextScaler(context),
                         widget.subtitle,
                         style: CustomTypography().bodyMedium(),
                         textAlign: TextAlign.center,

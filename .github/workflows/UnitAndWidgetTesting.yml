@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      MIN_COVERAGE: "24"
+      MIN_COVERAGE: "29"
       # For the report's "Results for <commit>" line and its file:line links.
       # The PR head is the commit the author pushed; github.sha would be the
       # temporary merge commit.
