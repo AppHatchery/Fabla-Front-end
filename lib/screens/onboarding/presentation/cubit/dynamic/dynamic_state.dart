@@ -21,13 +21,16 @@ final class DynamicLoaded extends DynamicState {
 
 final class DynamicNone extends DynamicState {}
 
+/// UI-agnostic error reason; the presentation layer maps it to localized text.
+enum DynamicErrorType { noInternet, uploadFailed }
+
 final class DynamicError extends DynamicState {
   final int questionsLength;
-  final String message;
-  const DynamicError(this.message, this.questionsLength);
+  final DynamicErrorType type;
+  const DynamicError(this.type, this.questionsLength);
 
   @override
-  List<Object> get props => [message, questionsLength];
+  List<Object> get props => [type, questionsLength];
 }
 
 final class DynamicUploading extends DynamicState {}

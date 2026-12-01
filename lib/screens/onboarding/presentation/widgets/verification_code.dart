@@ -1,4 +1,3 @@
-
 import 'package:audio_diaries_flutter/theme/components/textfields.dart';
 import 'package:audio_diaries_flutter/theme/dialogs/pop_ups.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +7,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../theme/custom_colors.dart';
 import '../../../../theme/custom_icons.dart';
 import '../../../../theme/custom_typography.dart';
-
 
 class VerificationCodeTextField extends StatefulWidget {
   final String title;
@@ -147,7 +145,8 @@ class _VerificationCodeTextFieldState extends State<VerificationCodeTextField> {
                                             child: FittedBox(
                                               fit: BoxFit.scaleDown,
                                               child: Text(
-                                                "Contact Researcher",
+                                                AppLocalizations.of(context)
+                                                    .contactResearcher,
                                                 style: CustomTypography()
                                                     .bodyLarge(
                                                   color:
@@ -208,10 +207,10 @@ class _VerificationCodeTextFieldState extends State<VerificationCodeTextField> {
 Future<void> launchEmail() async {
   await ParticipantAndExperimentDetails().loginSupportEmail(
       subject: 'Assistance Needed: Participant ID Already in Use',
-      body: ''' Participant ID entered is already in use. Please confirm or advise next steps.
+      body:
+          ''' Participant ID entered is already in use. Please confirm or advise next steps.
         
         
 Name: ''',
-      example: ''
-  );
+      example: '');
 }

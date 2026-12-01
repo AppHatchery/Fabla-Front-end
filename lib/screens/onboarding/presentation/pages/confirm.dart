@@ -86,8 +86,7 @@ class _ConfirmJoiningPageState extends State<ConfirmJoiningPage>
                 const SizedBox(
                   height: 16,
                 ),
-                Text(
-                    AppLocalizations.of(context).belowIsInformation,
+                Text(AppLocalizations.of(context).belowIsInformation,
                     style: CustomTypography()
                         .bodyLarge(color: CustomColors.textWhite)),
                 const SizedBox(
@@ -179,7 +178,6 @@ class _ConfirmJoiningPageState extends State<ConfirmJoiningPage>
                 text: AppLocalizations.of(context).thisIsntRight,
                 color: CustomColors.fillWhite,
                 textColor: CustomColors.warningActive,
-
               ),
 
               //CustomTextButton(onClick: ()=> null, text: "I HAVE A PROBLEM JOINING THE STUDY", textColor: CustomColors.textWhite,)

@@ -164,7 +164,8 @@ class _ActiveDatesPageState extends State<ActiveDatesPage>
                                 height: 12,
                               ),
                               Text(
-                                AppLocalizations.of(context).studyPlanText(participant.name),
+                                AppLocalizations.of(context)
+                                    .studyPlanText(participant.name),
                                 style: CustomTypography().titleMedium(
                                     color: CustomColors.textNormalContent),
                               ),
@@ -193,7 +194,8 @@ class _ActiveDatesPageState extends State<ActiveDatesPage>
                     : (isIos ? 34 + 16 : 16),
               ),
               child: CustomFlatButton(
-                  onClick: () => navigateToNextPage(context), text: AppLocalizations.of(context).continueText),
+                  onClick: () => navigateToNextPage(context),
+                  text: AppLocalizations.of(context).continueText),
             )
           ],
         ),

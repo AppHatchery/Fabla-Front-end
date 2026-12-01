@@ -1,7 +1,9 @@
+import 'package:audio_diaries_flutter/l10n/app_localizations.dart';
 import 'package:audio_diaries_flutter/theme/components/cards.dart';
 import 'package:audio_diaries_flutter/theme/custom_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../theme/custom_colors.dart';
 import '../../data/diary.dart';
@@ -19,6 +21,7 @@ class _DiaryListState extends State<DiaryList> with WidgetsBindingObserver {
   late DiaryHistoryCubit historyCubit;
   late ScrollController _scrollController;
   bool _isLoadingMore = false;
+  Locale get currentLocale => Localizations.localeOf(context);
 
   @override
   void initState() {
@@ -86,6 +89,33 @@ class _DiaryListState extends State<DiaryList> with WidgetsBindingObserver {
     );
   }
 
+  /// The history group keys are English strings built by `formatHistoryDate`,
+  /// e.g. "Today - November 25, 2026" or "Monday - November 24, 2026".
+  /// Parse the date part back out and re-format it for the current locale
+  /// (German: "25. November 2026").
+  String _localizedHistoryDate(String key) {
+    final l10n = AppLocalizations.of(context);
+    final localeName = currentLocale.toString();
+
+    final DateTime date;
+    try {
+      date = DateFormat("MMMM d',' y", 'en').parse(key.split(' - ').last);
+    } catch (_) {
+      return key;
+    }
+
+    final formattedDate = DateFormat.yMMMMd(localeName).format(date);
+    final String prefix;
+    if (key.startsWith('Today -')) {
+      prefix = l10n.today;
+    } else if (key.startsWith('Yesterday -')) {
+      prefix = l10n.yesterday;
+    } else {
+      prefix = DateFormat.EEEE(localeName).format(date);
+    }
+    return '$prefix - $formattedDate';
+  }
+
   void _fetchHistoryData(BuildContext context) {
     historyCubit.loadPastDiaries();
   }
@@ -135,12 +165,13 @@ class _DiaryListState extends State<DiaryList> with WidgetsBindingObserver {
 
         final dateKey = groupedDiaries.keys.elementAt(index);
         final diaries = groupedDiaries[dateKey]!;
+        final date = _localizedHistoryDate(dateKey);
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              dateKey,
+              date,
               style: CustomTypography()
                   .titleLarge(color: CustomColors.textNormalContent),
               textAlign: TextAlign.left,

@@ -19,6 +19,8 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
   late DateTime today;
   late DateTime selectedDate;
 
+  late Locale currentLocale = Localizations.localeOf(context);
+
   @override
   void initState() {
     today =
@@ -50,6 +52,7 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
       child: TableCalendar(
         firstDay: DateTime.utc(2010, 10, 16),
         lastDay: DateTime.utc(2060, 3, 14),
+        locale: "$currentLocale",
         focusedDay: focusedDay,
         currentDay: today,
         availableGestures: AvailableGestures.horizontalSwipe,
@@ -132,7 +135,8 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
                           color: CustomColors.productBorderNormal))),
               child: Center(
                 child: Text(
-                  DateFormat.E().format(day)[0],
+                  DateFormat.E(Localizations.localeOf(context).toString())
+                      .format(day)[0],
                   style: CustomTypography()
                       .titleSmall(color: CustomColors.textSecondaryContent),
                 ),
@@ -149,7 +153,9 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
 
             final textColor = _selected == _day
                 ? CustomColors.textWhite
-                : isPast ? CustomColors.textTertiaryContent : CustomColors.textNormalContent;
+                : isPast
+                    ? CustomColors.textTertiaryContent
+                    : CustomColors.textNormalContent;
             return Center(
               child: Container(
                 width: scaler.scale(33),
@@ -195,17 +201,17 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
   }
 
   _onDaySelected(DateTime selectedDay, DateTime focusedDate) {
-      setState(() {
-        //reloading diaries bases on new selected date
+    setState(() {
+      //reloading diaries bases on new selected date
 
-        focusedDay = selectedDay;
-        selectedDate = selectedDay;
-      });
-      widget.onSelect(selectedDay);
+      focusedDay = selectedDay;
+      selectedDate = selectedDay;
+    });
+    widget.onSelect(selectedDay);
   }
 
-  getMonthYear(DateTime day) {
-    final DateFormat formatter = DateFormat("MMMM yyyy");
-    return formatter.format(day);
+  String getMonthYear(DateTime day) {
+    final locale = Localizations.localeOf(context).toString();
+    return DateFormat.yMMMM(locale).format(day);
   }
 }

@@ -1,4 +1,5 @@
 import 'package:audio_diaries_flutter/core/utils/statuses.dart';
+import 'package:audio_diaries_flutter/l10n/app_localizations.dart';
 import 'package:audio_diaries_flutter/screens/diary/data/diary.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -74,7 +75,7 @@ class _MyResponseState extends State<MyResponse> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          isPlural ? "My Answers" : "My Answer",
+          isPlural ? "My Answers" : AppLocalizations.of(context).myAnswer,
           style: CustomTypography()
               .titleLarge(color: CustomColors.textNormalContent),
         ),

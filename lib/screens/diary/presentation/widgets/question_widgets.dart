@@ -29,6 +29,7 @@ import 'package:video_player/video_player.dart';
 
 import 'package:audio_diaries_flutter/core/utils/device_appInfo.dart';
 import '../../../../core/utils/statuses.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../theme/components/time_picker.dart';
 import '../../../../theme/custom_colors.dart';
 import '../../../../theme/custom_typography.dart';
@@ -521,7 +522,7 @@ class _AudioTextCardState extends State<AudioTextCard> {
               CustomRecordButton(
                 onClick: () => widget.respond("audio", null),
                 text:
-                    length > 0 ? "Record Another Answer" : "Record My Response",
+                    length > 0 ? "Record Another Answer" : AppLocalizations.of(context).recordMyResponse,
               ),
               widget.prompt.responseType == ResponseType.textAudio
                   ? Column(
@@ -539,7 +540,7 @@ class _AudioTextCardState extends State<AudioTextCard> {
                                   )),
                               SizedBox(width: 24),
                               Text(
-                                "OR",
+                                AppLocalizations.of(context).or,
                                 style: CustomTypography().bodyLarge(
                                     weight: FontWeight.w500,
                                     color: Color(0xFFB0B0B0)),
@@ -558,7 +559,7 @@ class _AudioTextCardState extends State<AudioTextCard> {
                           onClick: () => widget.respond("text", null),
                           text: textPresent
                               ? "Type Another Answer"
-                              : "Text My Response",
+                              : AppLocalizations.of(context).typeMyAnswer,
                         ),
                       ],
                     )
@@ -719,7 +720,7 @@ class _FreeTextQuestionCardState extends State<FreeTextQuestionCard> {
         ? const SizedBox.shrink()
         : CustomTextAnswerButton(
             onClick: () => widget.respond("text", null),
-            text: textPresent ? "Type Another Answer" : "Type My Answer",
+            text: textPresent ? "Type Another Answer" : AppLocalizations.of(context).typeMyAnswer
           );
   }
 }
@@ -790,7 +791,7 @@ class _WebViewResponseCardState extends State<WebViewResponseCard> {
             if (response == null || response.isEmpty) ...[
               CustomFlatButton(
                 onClick: () => showModal(),
-                text: "Tap here to respond",
+                text: AppLocalizations.of(context).webViewButton,
               )
             ] else if (response.firstOrNull!
                 .contains("Item was skipped due to: ")) ...[
@@ -808,7 +809,7 @@ class _WebViewResponseCardState extends State<WebViewResponseCard> {
                       height: 24,
                     ),
                     Text(
-                      "Unable to Complete\nWeb Survey",
+                      "${AppLocalizations.of(context).unableToCompleteWebview}\n${AppLocalizations.of(context).webSurvey}",
                       textAlign: TextAlign.center,
                       style: CustomTypography().headlineMedium(
                         color: Color(0xFFFF3B30),
@@ -818,7 +819,7 @@ class _WebViewResponseCardState extends State<WebViewResponseCard> {
                       height: 4,
                     ),
                     Text(
-                      "You can reach out to the researcher to complete it.",
+                      AppLocalizations.of(context).youCanReachOutTo,
                       textAlign: TextAlign.center,
                       style: CustomTypography().bodyLarge(),
                     ),
@@ -828,7 +829,7 @@ class _WebViewResponseCardState extends State<WebViewResponseCard> {
                     GestureDetector(
                       onTap: _launchEmail,
                       child: Text(
-                        "Contact Researcher",
+                        AppLocalizations.of(context).contactResearcher,
                         textAlign: TextAlign.center,
                         style:
                             CustomTypography().button(color: Color(0xFFFF3B30)),
@@ -846,7 +847,7 @@ class _WebViewResponseCardState extends State<WebViewResponseCard> {
                                 thickness: 1,
                               )),
                           Text(
-                            "OR",
+                            AppLocalizations.of(context).or,
                             style: CustomTypography().bodyLarge(
                                 weight: FontWeight.w500,
                                 color: Color(0xFFB0B0B0)),
@@ -870,7 +871,7 @@ class _WebViewResponseCardState extends State<WebViewResponseCard> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text("Try Again",
+                                Text(AppLocalizations.of(context).tryAgain,
                                     style: CustomTypography()
                                         .button(color: Color(0xFFFF3B30))),
                               ],
@@ -894,13 +895,13 @@ class _WebViewResponseCardState extends State<WebViewResponseCard> {
                     text: TextSpan(
                       children: [
                         TextSpan(
-                          text: "Thank you\n",
+                          text: "${AppLocalizations.of(context).thankYou}\n",
                           style: CustomTypography().titleSmall(
                             color: CustomColors.productNormal,
                           ),
                         ),
                         TextSpan(
-                            text: "Please click ‘Next’ to proceed",
+                            text: AppLocalizations.of(context).clickNext,
                             style: CustomTypography().titleSmall()),
                       ],
                     ),
@@ -1389,10 +1390,10 @@ class _TimerWidgetState extends State<TimerWidget>
         ),
         warningNotificationOnKill: Platform.isIOS,
         androidFullScreenIntent: false,
-        notificationSettings: const NotificationSettings(
-          title: "Time's Up!",
+        notificationSettings: NotificationSettings(
+          title: AppLocalizations.of(context).timesUp,
           body: "Please come back to Fabla to finish your entry",
-          stopButton: "Stop",
+          stopButton: AppLocalizations.of(context).stop,
         ),
       ),
     );
@@ -1434,7 +1435,7 @@ class _TimerWidgetState extends State<TimerWidget>
               children: [
                 Flexible(
                   child: Text(
-                    "Time Length",
+                    AppLocalizations.of(context).timeLength,
                     style: CustomTypography().custom(
                         fontSize: 18,
                         fontWeight: FontWeight.w500,
@@ -1520,7 +1521,7 @@ class _TimerWidgetState extends State<TimerWidget>
                 ? CustomColors.fillDisabled
                 : CustomColors.productNormal,
             onClick: isDisabled ? null : _startAndShowModal,
-            text: 'Start Timer',
+            text: AppLocalizations.of(context).startTimer,
           );
   }
 }
@@ -1564,8 +1565,8 @@ class _VisualResponseWidgetState extends State<VisualResponseWidget> {
                           ),
                           Text(
                             widget.prompt.answer?.recordings.isNotEmpty ?? false
-                                ? 'Add Another Picture'
-                                : 'Take a Picture',
+                                ? AppLocalizations.of(context).addAnotherPicture
+                                : AppLocalizations.of(context).takePicture,
                             style: CustomTypography()
                                 .button(color: CustomColors.textWhite),
                           )
@@ -1588,7 +1589,7 @@ class _VisualResponseWidgetState extends State<VisualResponseWidget> {
                           Text(
                             widget.prompt.answer?.recordings.isNotEmpty ?? false
                                 ? 'Add Another Video'
-                                : 'Take a Video',
+                                : AppLocalizations.of(context).takeVideo,
                             style: CustomTypography()
                                 .button(color: CustomColors.textWhite),
                           )
@@ -1614,8 +1615,8 @@ class _VisualResponseWidgetState extends State<VisualResponseWidget> {
     final result = await showDialog<bool>(
         context: context,
         builder: (context) => DeletePopUp(
-              title: Strings.deletePopUpTitle,
-              subheader: Strings.deletePopUpSubheader,
+              title: Strings.deletePopUpTitle(context),
+              subheader: Strings.deletePopUpSubheader(context),
             ));
 
     if (result == true && mounted) {

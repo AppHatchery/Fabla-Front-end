@@ -58,9 +58,7 @@ class DynamicCubit extends Cubit<DynamicState> {
       final result = await setupRepository.uploadOnBoardingQuestions();
 
       if (result == null) {
-        return emit(DynamicError(
-            "Uh oh, looks like your internet might be slow or disconnected!",
-            length));
+        return emit(DynamicError(DynamicErrorType.noInternet, length));
       }
 
       if (result) {
@@ -69,7 +67,7 @@ class DynamicCubit extends Cubit<DynamicState> {
             value: DateTime.now().toString());
         emit(DynamicUploaded(length));
       } else {
-        emit(DynamicError("Uh oh, looks like something went wrong!", length));
+        emit(DynamicError(DynamicErrorType.uploadFailed, length));
       }
     } catch (e, stackTrace) {
       CrashlyticsService().recordError(e, stackTrace,

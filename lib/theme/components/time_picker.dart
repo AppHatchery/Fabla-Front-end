@@ -1,3 +1,4 @@
+import 'package:audio_diaries_flutter/l10n/app_localizations.dart';
 import 'package:audio_diaries_flutter/theme/components/buttons.dart';
 import 'package:audio_diaries_flutter/theme/custom_typography.dart';
 import 'package:flutter/material.dart';
@@ -185,7 +186,7 @@ class _CustomTimePickerState extends State<CustomTimePicker> {
             const SizedBox(
               height: 24,
             ),
-            CustomElevatedButton(onClick: () => save(), text: "SAVE"),
+            CustomElevatedButton(onClick: () => save(), text: AppLocalizations.of(context).save),
             const SizedBox(
               height: 24,
             ),
@@ -540,11 +541,12 @@ class _CustomTimeElapsedPickerState extends State<CustomTimeElapsedPicker> {
 // }
 
 class CustomMinuteSecondPicker extends StatefulWidget {
-  final String title;
+  /// Optional title; falls back to the localized "time length" string.
+  final String? title;
   final Duration? duration;
   const CustomMinuteSecondPicker({
     super.key,
-    this.title = "Time Length",
+    this.title,
     this.duration,
   });
 
@@ -615,7 +617,7 @@ class _CustomMinuteSecondPickerState extends State<CustomMinuteSecondPicker> {
                 Expanded(
                   flex: 5,
                   child: Text(
-                    widget.title,
+                    widget.title ?? AppLocalizations.of(context).timeLength,
                     style: CustomTypography().titleLarge(),
                     textAlign: TextAlign.center,
                     maxLines: 2,
@@ -736,7 +738,7 @@ class _CustomMinuteSecondPickerState extends State<CustomMinuteSecondPicker> {
             SizedBox(height: bottomSpacing),
             CustomElevatedButton(
               onClick: save,
-              text: "SAVE",
+              text: AppLocalizations.of(context).save,
             ),
           ],
         ),

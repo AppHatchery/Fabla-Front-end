@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:audio_diaries_flutter/l10n/app_localizations.dart';
 import 'package:audio_diaries_flutter/screens/settings/presentation/pages/quickstart.dart';
 import 'package:audio_diaries_flutter/screens/settings/presentation/widgets/participant_details.dart';
 import 'package:audio_diaries_flutter/screens/settings/presentation/widgets/settings_active_reminders.dart';
@@ -107,7 +108,7 @@ class _SettingsState extends State<Settings> with WidgetsBindingObserver {
             backgroundColor: CustomColors.fillNormal,
             scrolledUnderElevation: 0.0,
             title: Text(
-              "Settings",
+              AppLocalizations.of(context).settings,
               style: CustomTypography()
                   .titleLarge(color: CustomColors.textNormalContent),
             ),
@@ -222,7 +223,7 @@ class _SettingsState extends State<Settings> with WidgetsBindingObserver {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      "Microphone",
+                      AppLocalizations.of(context).microphone,
                       style: CustomTypography()
                           .titleLarge(color: CustomColors.textNormalContent),
                     ),
@@ -288,12 +289,13 @@ class _SettingsState extends State<Settings> with WidgetsBindingObserver {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Enable Microphone Access',
+                                  AppLocalizations.of(context).enableMicAccess,
                                   style: CustomTypography().bodyLarge(
                                       color: CustomColors.textNormalContent),
                                 ),
                                 Text(
-                                  'You must enable microphone Access to record audio diaries.',
+                                  AppLocalizations.of(context)
+                                      .micAccessTextSettings,
                                   style: CustomTypography().bodyMedium(
                                       color: CustomColors.textSecondaryContent),
                                 ),
@@ -319,7 +321,8 @@ class _SettingsState extends State<Settings> with WidgetsBindingObserver {
                                     children: Wrap(children: [
                                       Center(
                                         child: Text(
-                                          "Open Settings",
+                                          AppLocalizations.of(context)
+                                              .openSettings,
                                           style: CustomTypography().title(
                                               color: CustomColors.textWhite),
                                         ),
@@ -343,7 +346,7 @@ class _SettingsState extends State<Settings> with WidgetsBindingObserver {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      "Reminders",
+                      AppLocalizations.of(context).reminders,
                       style: CustomTypography()
                           .titleLarge(color: CustomColors.textNormalContent),
                     ),
@@ -418,7 +421,7 @@ class _SettingsState extends State<Settings> with WidgetsBindingObserver {
                                     openAppSettings().then((_) {});
                                   },
                                   child: Text(
-                                    'Open Settings',
+                                      AppLocalizations.of(context).openSettings,
                                     style: CustomTypography().button(
                                         color:
                                             CustomColors.productNormalActive),
@@ -441,7 +444,7 @@ class _SettingsState extends State<Settings> with WidgetsBindingObserver {
                     color: CustomColors.fillWhite,
                     textColor: CustomColors.warningActive,
                     onClick: () => leaveStudy(context),
-                    text: "Leave Study"),
+                    text: AppLocalizations.of(context).leaveStudy,),
                 SizedBox(
                   height: 24,
                 ),
@@ -475,7 +478,7 @@ class _SettingsState extends State<Settings> with WidgetsBindingObserver {
                     height: 12,
                   ),
                   Text(
-                    "Powered by AppHatchery",
+                    AppLocalizations.of(context).poweredByAppHatchery,
                     style: CustomTypography()
                         .bodyMedium(color: CustomColors.textSecondaryContent),
                     textAlign: TextAlign.center,
@@ -494,7 +497,7 @@ class _SettingsState extends State<Settings> with WidgetsBindingObserver {
       builder: (context) => ExitPopUp(
         content: [
           Text(
-            "Are you sure you want to leave this study?",
+            AppLocalizations.of(context).leaveStudyTitle,
             style: CustomTypography().headlineMedium(),
             textAlign: TextAlign.center,
           ),
@@ -502,11 +505,11 @@ class _SettingsState extends State<Settings> with WidgetsBindingObserver {
           Text.rich(
             TextSpan(
               text:
-                  "This action is final. All data stored on this device will be ",
+              AppLocalizations.of(context).leaveStudyText1,
               style: CustomTypography().bodyLarge(),
               children: [
                 TextSpan(
-                  text: " permanently removed.",
+                  text: AppLocalizations.of(context).leaveStudyText2,
                   style: CustomTypography().bodyLarge(color: Color(0xFFFC0909)),
                 ),
               ],
@@ -516,20 +519,20 @@ class _SettingsState extends State<Settings> with WidgetsBindingObserver {
           const SizedBox(height: 24),
           Text.rich(
             TextSpan(
-              text: "Note: ",
+              text: AppLocalizations.of(context).leaveStudyNote,
               style: CustomTypography().bodyLarge(weight: FontWeight.w600),
               children: [
                 TextSpan(
-                  text: "You are exiting the daily diary component ",
+                  text: AppLocalizations.of(context).leaveStudyText3,
                   style: CustomTypography().bodyLarge(),
                 ),
                 TextSpan(
-                  text: "only. ",
+                  text: AppLocalizations.of(context).leaveStudyonly,
                   style: CustomTypography().bodyLarge(weight: FontWeight.w600),
                 ),
                 TextSpan(
                   text:
-                      "To completely withdraw from the research study and have your data removed, please contact the research team.",
+                  AppLocalizations.of(context).leaveStudyText4,
                   style: CustomTypography().bodyLarge(),
                 ),
               ],

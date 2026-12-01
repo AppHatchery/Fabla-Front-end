@@ -23,6 +23,7 @@ import 'package:rive/rive.dart';
 import 'dart:io' show Platform;
 
 import '../../../../core/utils/participant_experiment_details.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class DynamicOnBoardingHub extends StatefulWidget {
   const DynamicOnBoardingHub({super.key});
@@ -99,7 +100,12 @@ class _DynamicOnBoardingHubState extends State<DynamicOnBoardingHub>
               return uploading(height, width);
             } else if (state is DynamicError) {
               return DynamicErrorPage(
-                message: state.message,
+                message: switch (state.type) {
+                  DynamicErrorType.noInternet =>
+                    AppLocalizations.of(context).onboardingNoInternet,
+                  DynamicErrorType.uploadFailed =>
+                    AppLocalizations.of(context).onboardingError,
+                },
                 onRetry: () => _cubit.upload(state.questionsLength),
                 onBack: () => _cubit.load(),
               );
@@ -188,7 +194,7 @@ class _DynamicOnBoardingHubState extends State<DynamicOnBoardingHub>
             height: 24,
           ),
           Text(
-            "Setting up...",
+            AppLocalizations.of(context).settingsThingsUp,
             style: CustomTypography()
                 .headlineMedium(color: CustomColors.textWhite),
           ),
@@ -196,7 +202,7 @@ class _DynamicOnBoardingHubState extends State<DynamicOnBoardingHub>
             height: 12,
           ),
           Text(
-            "Hang tight while we set things up for you - \nalmost there!",
+            AppLocalizations.of(context).hangOnTight,
             textAlign: TextAlign.center,
             style: CustomTypography().bodyLarge(color: CustomColors.textWhite),
           ),
@@ -395,7 +401,7 @@ class _DynamicOnBoardingPageState extends State<DynamicOnBoardingPage> {
                                         : answer)
                               },
                           isDisabled: !_hasAnswer,
-                          text: "Continue"),
+                          text: AppLocalizations.of(context).continueText),
                     ),
                   ],
                 ),
@@ -662,7 +668,8 @@ class _DynamicWelcomeState extends State<DynamicWelcome> {
                                   padding: const EdgeInsets.only(
                                       left: 16.0, right: 16.0),
                                   child: Text(
-                                    "You’re almost done! Just a few more questions to personalize your study",
+                                    AppLocalizations.of(context)
+                                        .justFewMoreQuestions,
                                     style: CustomTypography().headlineLarge(
                                         color: CustomColors.textWhite),
                                   ),
@@ -693,7 +700,7 @@ class _DynamicWelcomeState extends State<DynamicWelcome> {
                         : (isIos ? 34 + 34 : 34)),
                 child: CustomFlatButton(
                   onClick: () => widget.onContinue(),
-                  text: "Continue",
+                  text: AppLocalizations.of(context).continueText,
                   color: CustomColors.fillWhite,
                   isDisabled: false,
                   textColor: CustomColors.productNormalActive,
@@ -810,7 +817,7 @@ class _DynamicErrorPageState extends State<DynamicErrorPage> {
                         const EdgeInsets.only(left: 32.0, right: 32.0, top: 40),
                     child: CustomFlatButton(
                       onClick: widget.onRetry,
-                      text: 'Try Again',
+                      text: AppLocalizations.of(context).tryAgain,
                       color: CustomColors.fillWhite,
                       textColor: CustomColors.warningActive,
                       borderColor: CustomColors.warningActive,
@@ -830,7 +837,7 @@ class _DynamicErrorPageState extends State<DynamicErrorPage> {
                         ),
                       ),
                       Text(
-                        'OR',
+                        AppLocalizations.of(context).or,
                         style: CustomTypography().bodyLarge(
                             color: const Color(0xFFB0B0B0),
                             weight: FontWeight.w500),
@@ -847,7 +854,7 @@ class _DynamicErrorPageState extends State<DynamicErrorPage> {
 
                   CustomTextButton(
                     onClick: () => launchEmail(),
-                    text: 'Contact Researcher',
+                    text: AppLocalizations.of(context).contactResearcher,
                     textColor: CustomColors.warningActive,
                   ),
                 ],

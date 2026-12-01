@@ -1,3 +1,4 @@
+import 'package:audio_diaries_flutter/l10n/app_localizations.dart';
 import 'package:audio_diaries_flutter/core/usecases/homepage.dart';
 import 'package:audio_diaries_flutter/core/utils/statuses.dart';
 import 'package:audio_diaries_flutter/screens/diary/data/diary.dart';
@@ -27,7 +28,6 @@ class _WeeklyGoalPopupState extends State<WeeklyGoalPopup>
 
   @override
   void initState() {
-    thisWeek = getThisWeek();
     // create map of study to diaries
     for (var study in widget.studies) {
       final diaries =
@@ -35,6 +35,13 @@ class _WeeklyGoalPopupState extends State<WeeklyGoalPopup>
       data[study] = diaries.toList();
     }
     super.initState();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Recomputed when the locale changes so the dates follow the app language.
+    thisWeek = getThisWeek(Localizations.localeOf(context).toString());
   }
 
   @override
@@ -96,12 +103,12 @@ class _WeeklyGoalPopupState extends State<WeeklyGoalPopup>
     );
   }
 
-  getThisWeek() {
+  String getThisWeek(String locale) {
     final today = DateTime.now();
     final monday = today.subtract(Duration(days: today.weekday - 1));
     final sunday = monday.add(const Duration(days: 6));
 
-    final DateFormat formatter = DateFormat("EEEE, MMM d");
+    final DateFormat formatter = DateFormat.MMMEd(locale);
 
     return "${formatter.format(monday)} - ${formatter.format(sunday)}";
   }
@@ -161,7 +168,8 @@ class _WeeklyGoalPopupState extends State<WeeklyGoalPopup>
               child: Padding(
                 padding: const EdgeInsets.only(right: 8.0),
                 child: Text(
-                  "Submit at least $lowerGoal ${goal > 1 ? "entries" : "entry"} this week to complete your goal.",
+                  AppLocalizations.of(context)
+                      .weeklyGoalSubmitPrompt(lowerGoal),
                   style: CustomTypography().bodyMedium(),
                   softWrap: true,
                 ),

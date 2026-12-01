@@ -1,3 +1,5 @@
+import 'package:audio_diaries_flutter/l10n/app_localizations.dart';
+import 'package:audio_diaries_flutter/core/utils/webview_response.dart';
 import 'package:audio_diaries_flutter/core/utils/statuses.dart';
 import 'package:audio_diaries_flutter/theme/custom_typography.dart';
 import 'package:flutter/material.dart';
@@ -280,7 +282,7 @@ class _ReviewDiaryState extends State<ReviewDiary> {
           padding: const EdgeInsets.symmetric(vertical: 6.0),
           child:prompt.answer == null
               ? const SizedBox.shrink()
-              : prompt.answer?.response?.firstOrNull?.contains("Item was skipped due to:") ?? true
+              : isWebviewSkipped(prompt.answer?.response?.firstOrNull)
               ? Container(
             width: width,
             padding:
@@ -299,7 +301,9 @@ class _ReviewDiaryState extends State<ReviewDiary> {
                 width: 5,
               ),
               Expanded(
-                child: Text(prompt.answer?.response?.firstOrNull ?? "",
+                child: Text(
+                    AppLocalizations.of(context).webviewNotSkipped(
+                        webviewSkipReason(prompt.answer?.response?.firstOrNull)),
                     style: CustomTypography().bodyMedium(
                       color: Color(0xFFFF3B30)
                     ),
@@ -326,7 +330,7 @@ class _ReviewDiaryState extends State<ReviewDiary> {
                 width: 5,
               ),
               Expanded(
-                child: Text("Survey response collected",
+                child: Text(AppLocalizations.of(context).webviewSurveySaved,
                     style: CustomTypography().bodyMedium(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis),

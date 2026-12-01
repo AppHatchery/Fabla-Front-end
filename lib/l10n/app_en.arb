@@ -132,6 +132,8 @@
       }
     }
   },
+  "onboardingError":"Uh oh, looks like something went wrong!",
+  "onboardingNoInternet": "Uh oh, looks like your internet might be slow or disconnected!",
   "aBlueDotStudyPlanCalendar": "A blue dot on the calendar indicates at least one survey is scheduled for that date.",
   "getStarted": "Get Started",
   "welcomeLetsGetStarted": "Welcome, \nLet's Get Started",
@@ -146,6 +148,14 @@
 },
 
 
+  "today": "Today",
+  "@today": {
+    "description": "Prefix for the current day's group header in the diary history list"
+  },
+  "yesterday": "Yesterday",
+  "@yesterday": {
+    "description": "Prefix for the previous day's group header in the diary history list"
+  },
   "todaysGoal": "Today's Goal",
   "@todaysGoal": {
     "description": "Title of the daily goal section on the home page"
@@ -163,6 +173,38 @@
     "description": "Section header for the list of diary/survey entries due today"
   },
 
+  "readyToStart": "Ready to Start",
+  "@readyToStart":{
+    "description": "The diary is ready to start"
+  },
+  "onGoing":"Ongoing",
+  "@onGoing": {
+    "description": "The diary has been started"
+  },
+  "submitted":"Submitted",
+  "@submitted": {
+    "description": "The diary has been submitted"
+  },
+  "awaitingSubmission": "Awaiting Submission",
+  "@awaitingSubmission": {
+    "description": "The diary has been completed but not yet uploaded"
+  },
+  "missed":"Missed",
+  "@missed": {
+    "description" : "The diary has been missed"
+  },
+  "multipleSubmissionsAllowed": "Multiple submission allowed",
+  "@multipleSubmissionsAllowed": {
+    "description": "The diary can be answered more than once"
+    },
+    "noResponsesRecordedYet":"No Response Recorded Yet",
+     "@noResponsesRecordedYet": {
+        "description": "No diary has been recorded yet"
+     },
+      "noResponsesRecordedYetBody":"Your past responses will be available here as you progress through the study.",
+      "@noResponsesRecordedYetBody": {
+        "description": "diary will appear as you progress through the study"
+      },
 
   "study": "Study",
   "@study": {
@@ -186,6 +228,7 @@
   "@compensationDetails": {
     "description": "Section title on the incentives screen"
   },
+  "totalCompensation":"Total Compensation",
   "howAreIncentivesCalculated": "How are incentives calculated?",
   "@howAreIncentivesCalculated": {
     "description": "Expandable help link on the incentives screen"
@@ -202,13 +245,12 @@
   "@total": {
     "description": "Label for the total compensation amount"
   },
-  "bonusText": "Bonus When You Complete {entries} entries",
+  "bonusText": "Bonus When You Complete {required}/{total}",
   "@bonusText": {
-    "description": "Fragment shown before the entry count required to earn a completion bonus",
+    "description": "Label for the completion bonus: entries needed to earn it out of the total entries",
     "placeholders": {
-      "entries": {
-        "type": "int"
-      }
+      "required": { "type": "int" },
+      "total": { "type": "int" }
     }
   },
   "getYourBonus": "Get Your Bonus",
@@ -282,6 +324,129 @@
   "studyUpdateFailedHelpText": "If the issue persists, ",
   "studyUpdateWarning": "Waring",
   "studyUpdateWarningText": "You are trying to make a manual update to the study. Only proceed if you have received a request from your researcher to update your study.",
+  "studyUpdateFailedPendingDiaries1":"You have ",
+  "studyUpdateFailedPendingDiaries2":"diaries submitted or pending submissions ",
+  "studyUpdateFailedPendingDiaries3":"for the day. You cannot update the study right now. Please check again at the start of tomorrow.",
   "takeMeBack": "Take Me Back",
-  "proceed": "Proceed"
+  "proceed": "Proceed",
+  "leaveStudyTitle": "Are you sure you want to leave this study?",
+  "leaveStudyText1": "This action is final. All data stored on this device will be ",
+  "leaveStudyText2": " permanently removed.",
+  "leaveStudyNote": "Note: ",
+  "leaveStudyText3": "You are exiting the daily diary component ",
+  "leaveStudyonly": "only.  ",
+  "leaveStudyText4": "To completely withdraw from the research study and have your data removed, please contact the research team.",
+
+  "question":"Question",
+  "responseSummary" : "Response Summary",
+  "@responseSummary": {
+    "description": "Response Summary title"
+  },
+  "submitMyResponse": "Submit My Response",
+  "@submitMyResponse": {
+    "description": "Submit response button text"
+  },
+  "editResponse" : "Edit Response",
+  "@editResponse": {
+    "description": "Edit Response title"
+  },
+   "backToSummary": "Back To Summary",
+   "@backToSummary": {
+    "description": "Back to summary button text"
+   },
+   "typeMyAnswer": "Type My Answer",
+   "@typeMyAnswer": {
+    "description": "Free text button"
+   },
+   "pleaseTypeYourAnswer": "Please type your answer:",
+   "@pleaseTypeYourAnswer": {
+    "description": "hint for Free text question"
+   },
+
+   "typeYourResponseHere":"Type your response here",
+   "@typeYourResponseHere": {
+    "description": "hint for free text question"
+   },
+    "oK": "OK",
+    "myAnswer":"My Answer",
+   "deleteYourResponse": "Do you want to delete your response?",
+   "youWontBeAbleToUndoThisAction":"You won't be able to undo this action",
+   "deleteButton":"Delete",
+   "cancelButton": "Cancel",
+   "recordMyResponse": "Record My Response",
+    "or": "OR",
+    "startRecording": "Start Recording",
+    "recording": "Recording",
+    "resumeRecording":"Resume Recording",
+    "saveRecording":"Save Recording",
+    "takePicture": "Take a Picture",
+    "addAnotherPicture": "Add Another Picture",
+    "takeVideo": "Take a Video",
+    "timeLength": "Time Length",
+    "startTimer": "Start Timer Now",
+    "timesUp": "Time's Up!",
+    "stop":"Stop",
+    "save": "SAVE",
+    "webViewButton": "Tap here to respond",
+    "clickNext": "Please click ‘Next’ to proceed",
+    "thankYou": "Thank you",
+    "completedSurvey": "Have you completed the survey?",
+    "webviewYesDone": "Yes, I’m done",
+    "webviewNo": "No, take me back",
+    "webviewFinish":"Finish",
+    "unableToCompleteWebview":"Unable to Complete",
+    "webSurvey":"Web Survey",
+    "youCanReachOutTo":"You can reach out to the researcher to complete it.",
+    "tryAgain": "Try Again",
+    "connectionIssue": "Connection Issue",
+    "noInternetConnection":"No Internet Connection",
+    "connectionIssueText":"It looks like your internet might be slow or disconnected. Please check your connection. You need internet to start this entry.",
+    "noInternetConnectionText":"We’re unable to load the survey due to no internet connection. Reconnect or skip to continue. If you skip, you won’t be able to submit the web survey later, but your remaining responses will still be recorded.",
+    "areYouOffline": "Are you currently offline?",
+    "yesImOffline": "Yes, I'm Offline",
+    "skip": "Skip",
+    "permissionIssue": "Berechtigungsproblem",
+    "pageNotFound": "Seite nicht gefunden",
+    "pleaseTryAgin": "Bitte versuche es erneut",
+    "submissionError":"Fehler beim Absenden",
+    "serverError": "Serverfehler",
+    "inputError":"Eingabefehler",
+    "permissionIssueText": "You don’t have permission to access this page. Contact the researcher or skip. If you skip, you won’t be able to submit the web survey later, but your other responses will be saved.",
+    "pageNotFoundText": "he web survey you’re trying to open isn’t available. Contact the researcher or skip. If you skip, you won’t be able to submit it later, but your other responses will be saved.",
+    "pleaseTryAginText": "It’s taking too long or there were too many requests. Try again shortly or skip. If you skip, you won’t be able to submit it later, but your other responses will be saved.",
+    "submissionErrorText":"We couldn’t save your form. Try again or skip. If you skip, you won’t be able to submit it later, but your other responses will be saved.",
+    "serverErrorText": "Something went wrong on our end. Try again later or skip. If you skip, you won’t be able to submit it later, but your other responses will be saved.",
+    "inputErrorText":"Something seems wrong with what you entered. Please review and try again, or choose to skip. If you skip, you won’t be able to submit the web survey later, but your other responses will be saved.",
+    "noInternetText":"It looks like your internet might be slow or disconnected. Please check your connection. You need internet to start this entry.",
+  "weeklyGoalSubmitPrompt": "Submit at least {count} {count, plural, =1{entry} other{entries}} this week to complete your goal.",
+  "@weeklyGoalSubmitPrompt": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "studyCalendarNoLogged": "No days logged yet - Make sure to look out for your upcoming diaries",
+  "studyCalendarActiveDays": "{count, plural, =1{1 day active - You’re doing GOOD! Keep working towards the goals} other{{count} days active - You’re doing GREAT! Keep working towards the goals}}",
+  "@studyCalendarActiveDays": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "bonusMessage": "{count, plural, =1{1 more entry to your {bonus} bonus!} other{{count} more entries to your {bonus} bonus!}}",
+  "@bonusMessage": {
+    "description": "Bonus message for the user",
+    "placeholders": {
+      "count": { "type": "int" },
+      "bonus": { "type": "String" }
+    }
+  },
+  "webviewSurveySaved" : "Survey response collected",
+  "webviewNotSkipped": "Item was skipped due to: {errorText}",
+  "@webviewNotSkipped": {
+    "placeholders": {
+      "errorText": { "type": "String" }
+    }
+  },
+
+  "edit": " Edit",
+   "noInternetHome":"You can continue logging your diary. Your data will be saved securely on this device, and you’ll need to upload it once you’re back online."
 }

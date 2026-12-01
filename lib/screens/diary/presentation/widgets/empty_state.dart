@@ -1,3 +1,4 @@
+import 'package:audio_diaries_flutter/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../theme/custom_colors.dart';
@@ -22,7 +23,7 @@ class BeforeStartWidget extends StatelessWidget {
             height: 16,
           ),
           Text(
-            'No Responses Recorded Yet',
+            AppLocalizations.of(context).noResponsesRecordedYet,
             style: CustomTypography().titleLarge(),
             textAlign: TextAlign.center,
           ),
@@ -30,7 +31,7 @@ class BeforeStartWidget extends StatelessWidget {
             height: 6,
           ),
           Text(
-            "Your past responses will be available here as you progress through the study.",
+            AppLocalizations.of(context).noResponsesRecordedYetBody,
             style: CustomTypography()
                 .bodyMedium(color: CustomColors.textTertiaryContent),
             textAlign: TextAlign.center,

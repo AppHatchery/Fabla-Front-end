@@ -202,6 +202,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get onboardingError => 'Uh oh, looks like something went wrong!';
+
+  @override
+  String get onboardingNoInternet =>
+      'Uh oh, looks like your internet might be slow or disconnected!';
+
+  @override
   String get aBlueDotStudyPlanCalendar =>
       'A blue dot on the calendar indicates at least one survey is scheduled for that date.';
 
@@ -217,6 +224,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get today => 'Today';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
   String get todaysGoal => 'Today\'s Goal';
 
   @override
@@ -227,6 +240,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todaysEntries => 'Today\'s Entries';
+
+  @override
+  String get readyToStart => 'Ready to Start';
+
+  @override
+  String get onGoing => 'Ongoing';
+
+  @override
+  String get submitted => 'Submitted';
+
+  @override
+  String get awaitingSubmission => 'Awaiting Submission';
+
+  @override
+  String get missed => 'Missed';
+
+  @override
+  String get multipleSubmissionsAllowed => 'Multiple submission allowed';
+
+  @override
+  String get noResponsesRecordedYet => 'No Response Recorded Yet';
+
+  @override
+  String get noResponsesRecordedYetBody =>
+      'Your past responses will be available here as you progress through the study.';
 
   @override
   String get study => 'Study';
@@ -244,6 +282,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get compensationDetails => 'Compensation Details';
 
   @override
+  String get totalCompensation => 'Total Compensation';
+
+  @override
   String get howAreIncentivesCalculated => 'How are incentives calculated?';
 
   @override
@@ -256,8 +297,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get total => 'Total';
 
   @override
-  String bonusText(int entries) {
-    return 'Bonus When You Complete $entries entries';
+  String bonusText(int required, int total) {
+    return 'Bonus When You Complete $required/$total';
   }
 
   @override
@@ -396,8 +437,283 @@ class AppLocalizationsEn extends AppLocalizations {
       'You are trying to make a manual update to the study. Only proceed if you have received a request from your researcher to update your study.';
 
   @override
+  String get studyUpdateFailedPendingDiaries1 => 'You have ';
+
+  @override
+  String get studyUpdateFailedPendingDiaries2 =>
+      'diaries submitted or pending submissions ';
+
+  @override
+  String get studyUpdateFailedPendingDiaries3 =>
+      'for the day. You cannot update the study right now. Please check again at the start of tomorrow.';
+
+  @override
   String get takeMeBack => 'Take Me Back';
 
   @override
   String get proceed => 'Proceed';
+
+  @override
+  String get leaveStudyTitle => 'Are you sure you want to leave this study?';
+
+  @override
+  String get leaveStudyText1 =>
+      'This action is final. All data stored on this device will be ';
+
+  @override
+  String get leaveStudyText2 => ' permanently removed.';
+
+  @override
+  String get leaveStudyNote => 'Note: ';
+
+  @override
+  String get leaveStudyText3 => 'You are exiting the daily diary component ';
+
+  @override
+  String get leaveStudyonly => 'only.  ';
+
+  @override
+  String get leaveStudyText4 =>
+      'To completely withdraw from the research study and have your data removed, please contact the research team.';
+
+  @override
+  String get question => 'Question';
+
+  @override
+  String get responseSummary => 'Response Summary';
+
+  @override
+  String get submitMyResponse => 'Submit My Response';
+
+  @override
+  String get editResponse => 'Edit Response';
+
+  @override
+  String get backToSummary => 'Back To Summary';
+
+  @override
+  String get typeMyAnswer => 'Type My Answer';
+
+  @override
+  String get pleaseTypeYourAnswer => 'Please type your answer:';
+
+  @override
+  String get typeYourResponseHere => 'Type your response here';
+
+  @override
+  String get oK => 'OK';
+
+  @override
+  String get myAnswer => 'My Answer';
+
+  @override
+  String get deleteYourResponse => 'Do you want to delete your response?';
+
+  @override
+  String get youWontBeAbleToUndoThisAction =>
+      'You won\'t be able to undo this action';
+
+  @override
+  String get deleteButton => 'Delete';
+
+  @override
+  String get cancelButton => 'Cancel';
+
+  @override
+  String get recordMyResponse => 'Record My Response';
+
+  @override
+  String get or => 'OR';
+
+  @override
+  String get startRecording => 'Start Recording';
+
+  @override
+  String get recording => 'Recording';
+
+  @override
+  String get resumeRecording => 'Resume Recording';
+
+  @override
+  String get saveRecording => 'Save Recording';
+
+  @override
+  String get takePicture => 'Take a Picture';
+
+  @override
+  String get addAnotherPicture => 'Add Another Picture';
+
+  @override
+  String get takeVideo => 'Take a Video';
+
+  @override
+  String get timeLength => 'Time Length';
+
+  @override
+  String get startTimer => 'Start Timer Now';
+
+  @override
+  String get timesUp => 'Time\'s Up!';
+
+  @override
+  String get stop => 'Stop';
+
+  @override
+  String get save => 'SAVE';
+
+  @override
+  String get webViewButton => 'Tap here to respond';
+
+  @override
+  String get clickNext => 'Please click ‘Next’ to proceed';
+
+  @override
+  String get thankYou => 'Thank you';
+
+  @override
+  String get completedSurvey => 'Have you completed the survey?';
+
+  @override
+  String get webviewYesDone => 'Yes, I’m done';
+
+  @override
+  String get webviewNo => 'No, take me back';
+
+  @override
+  String get webviewFinish => 'Finish';
+
+  @override
+  String get unableToCompleteWebview => 'Unable to Complete';
+
+  @override
+  String get webSurvey => 'Web Survey';
+
+  @override
+  String get youCanReachOutTo =>
+      'You can reach out to the researcher to complete it.';
+
+  @override
+  String get tryAgain => 'Try Again';
+
+  @override
+  String get connectionIssue => 'Connection Issue';
+
+  @override
+  String get noInternetConnection => 'No Internet Connection';
+
+  @override
+  String get connectionIssueText =>
+      'It looks like your internet might be slow or disconnected. Please check your connection. You need internet to start this entry.';
+
+  @override
+  String get noInternetConnectionText =>
+      'We’re unable to load the survey due to no internet connection. Reconnect or skip to continue. If you skip, you won’t be able to submit the web survey later, but your remaining responses will still be recorded.';
+
+  @override
+  String get areYouOffline => 'Are you currently offline?';
+
+  @override
+  String get yesImOffline => 'Yes, I\'m Offline';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get permissionIssue => 'Berechtigungsproblem';
+
+  @override
+  String get pageNotFound => 'Seite nicht gefunden';
+
+  @override
+  String get pleaseTryAgin => 'Bitte versuche es erneut';
+
+  @override
+  String get submissionError => 'Fehler beim Absenden';
+
+  @override
+  String get serverError => 'Serverfehler';
+
+  @override
+  String get inputError => 'Eingabefehler';
+
+  @override
+  String get permissionIssueText =>
+      'You don’t have permission to access this page. Contact the researcher or skip. If you skip, you won’t be able to submit the web survey later, but your other responses will be saved.';
+
+  @override
+  String get pageNotFoundText =>
+      'he web survey you’re trying to open isn’t available. Contact the researcher or skip. If you skip, you won’t be able to submit it later, but your other responses will be saved.';
+
+  @override
+  String get pleaseTryAginText =>
+      'It’s taking too long or there were too many requests. Try again shortly or skip. If you skip, you won’t be able to submit it later, but your other responses will be saved.';
+
+  @override
+  String get submissionErrorText =>
+      'We couldn’t save your form. Try again or skip. If you skip, you won’t be able to submit it later, but your other responses will be saved.';
+
+  @override
+  String get serverErrorText =>
+      'Something went wrong on our end. Try again later or skip. If you skip, you won’t be able to submit it later, but your other responses will be saved.';
+
+  @override
+  String get inputErrorText =>
+      'Something seems wrong with what you entered. Please review and try again, or choose to skip. If you skip, you won’t be able to submit the web survey later, but your other responses will be saved.';
+
+  @override
+  String get noInternetText =>
+      'It looks like your internet might be slow or disconnected. Please check your connection. You need internet to start this entry.';
+
+  @override
+  String weeklyGoalSubmitPrompt(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'entries',
+      one: 'entry',
+    );
+    return 'Submit at least $count $_temp0 this week to complete your goal.';
+  }
+
+  @override
+  String get studyCalendarNoLogged =>
+      'No days logged yet - Make sure to look out for your upcoming diaries';
+
+  @override
+  String studyCalendarActiveDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count days active - You’re doing GREAT! Keep working towards the goals',
+      one: '1 day active - You’re doing GOOD! Keep working towards the goals',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bonusMessage(int count, String bonus) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more entries to your $bonus bonus!',
+      one: '1 more entry to your $bonus bonus!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get webviewSurveySaved => 'Survey response collected';
+
+  @override
+  String webviewNotSkipped(String errorText) {
+    return 'Item was skipped due to: $errorText';
+  }
+
+  @override
+  String get edit => ' Edit';
+
+  @override
+  String get noInternetHome =>
+      'You can continue logging your diary. Your data will be saved securely on this device, and you’ll need to upload it once you’re back online.';
 }

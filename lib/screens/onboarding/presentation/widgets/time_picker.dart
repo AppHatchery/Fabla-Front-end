@@ -10,7 +10,11 @@ class OnboardingTimePicker extends StatefulWidget {
   final String? subtitle;
   final ValueChanged<String> onChanged;
   const OnboardingTimePicker(
-      {super.key, this.time, required this.title, required this.subtitle, required this.onChanged});
+      {super.key,
+      this.time,
+      required this.title,
+      required this.subtitle,
+      required this.onChanged});
   @override
   State<OnboardingTimePicker> createState() => _OnboardingTimePickerState();
 }

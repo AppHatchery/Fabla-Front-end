@@ -121,8 +121,10 @@ class _CameraAccessState extends State<CameraAccess>
                                 children: [
                                   Text(
                                     permission
-                                        ? AppLocalizations.of(context).testCameraFeed
-                                        : AppLocalizations.of(context).cameraAccessText,
+                                        ? AppLocalizations.of(context)
+                                            .testCameraFeed
+                                        : AppLocalizations.of(context)
+                                            .cameraAccessText,
                                     style: CustomTypography().headlineLarge(
                                         color: CustomColors.textWhite),
                                   ),
@@ -155,7 +157,9 @@ class _CameraAccessState extends State<CameraAccess>
                                                   ),
                                                   Flexible(
                                                     child: Text(
-                                                      AppLocalizations.of(context).needToEnableCamera,
+                                                      AppLocalizations.of(
+                                                              context)
+                                                          .needToEnableCamera,
                                                       style: CustomTypography()
                                                           .bodyLarge(
                                                               color: CustomColors
@@ -197,7 +201,9 @@ class _CameraAccessState extends State<CameraAccess>
                                                       onPressed:
                                                           openPermissionSettings,
                                                       child: Text(
-                                                          AppLocalizations.of(context).openSettings,
+                                                          AppLocalizations.of(
+                                                                  context)
+                                                              .openSettings,
                                                           style: CustomTypography()
                                                               .bodyLarge(
                                                                   color: CustomColors

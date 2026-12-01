@@ -134,7 +134,8 @@ class _LocationAccessState extends State<LocationAccess>
                               child: Column(
                                 children: [
                                   Text(
-                                    AppLocalizations.of(context).locationAccessText,
+                                    AppLocalizations.of(context)
+                                        .locationAccessText,
                                     style: CustomTypography().headlineLarge(
                                         color: CustomColors.textWhite),
                                   ),
@@ -167,7 +168,9 @@ class _LocationAccessState extends State<LocationAccess>
                                                   ),
                                                   Flexible(
                                                     child: Text(
-                                                      AppLocalizations.of(context).needToEnableLocation,
+                                                      AppLocalizations.of(
+                                                              context)
+                                                          .needToEnableLocation,
                                                       style: CustomTypography()
                                                           .bodyLarge(
                                                               color: CustomColors
@@ -209,7 +212,9 @@ class _LocationAccessState extends State<LocationAccess>
                                                       onPressed:
                                                           openPermissionSettings,
                                                       child: Text(
-                                                          AppLocalizations.of(context).openSettings,
+                                                          AppLocalizations.of(
+                                                                  context)
+                                                              .openSettings,
                                                           style: CustomTypography()
                                                               .bodyLarge(
                                                                   color: CustomColors

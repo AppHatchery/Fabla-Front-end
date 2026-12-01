@@ -257,7 +257,7 @@ class _DiaryCardState extends State<DiaryCard> {
                     text: wording, color: colors[1], background: colors[0]),
         if (widget.diary!.entries > 1)
           bodyTag(
-              text: "Multiple submissions allowed",
+              text: AppLocalizations.of(context).multipleSubmissionsAllowed,
               color: CustomColors.midGrey,
               background: CustomColors.productBorderNormal)
       ],
@@ -292,27 +292,27 @@ class DiaryCardTag extends StatelessWidget {
 
     switch (status) {
       case DiaryStatus.complete:
-        text = "Awaiting Submission";
+        text = AppLocalizations.of(context).awaitingSubmission;
         icon = CupertinoIcons.cloud_upload;
         color = CustomColors.orangeDark;
         break;
       case DiaryStatus.submitted:
-        text = "Submitted";
+        text = AppLocalizations.of(context).submitted;
         icon = Icons.done_rounded;
         color = CustomColors.darkGreen;
         break;
       case DiaryStatus.missed:
-        text = "Missed";
+        text = AppLocalizations.of(context).missed;
         icon = Icons.block_rounded;
         color = CustomColors.warningActive;
         break;
       case DiaryStatus.ongoing:
-        text = "Ongoing";
+        text = AppLocalizations.of(context).onGoing;
         icon = Icons.rotate_right_outlined;
         color = CustomColors.productNormal;
         break;
       default:
-        text = "Ready to Start";
+        text = AppLocalizations.of(context).readyToStart;
         icon = CupertinoIcons.chevron_right_circle;
         color = CustomColors.yellowDark;
         break;
@@ -901,8 +901,8 @@ class _NewAudioCardState extends State<NewAudioCard>
   Future<void> delete() async {
     String? title, subheader;
     if (widget.callerWidget != null) {
-      title = Strings.deletePopUpTitle;
-      subheader = Strings.deletePopUpSubheader;
+      title = Strings.deletePopUpTitle(context);
+      subheader = Strings.deletePopUpSubheader(context);
     }
     final results = await showDialog<bool>(
         context: context,
@@ -1012,8 +1012,8 @@ class _TextAnswerCardState extends State<TextAnswerCard> {
   Future<void> delete() async {
     String? title, subheader;
     if (widget.callerWidget != null) {
-      title = Strings.deletePopUpTitle;
-      subheader = Strings.deletePopUpSubheader;
+      title = Strings.deletePopUpTitle(context);
+      subheader = Strings.deletePopUpSubheader(context);
     } else {
       subheader = Strings.deleteTextResponse;
     }
@@ -1526,7 +1526,7 @@ class NoInternetCard extends StatelessWidget {
                 spacing: 8,
                 children: [
                   Text(
-                    "No Internet Connection",
+                    AppLocalizations.of(context).noInternetConnection,
                     style: CustomTypography()
                         .titleSmallCustom(color: Color(0xFFD26B00)),
                   ),
@@ -1537,7 +1537,7 @@ class NoInternetCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(4)),
                     ),
                     child: Text(
-                      "You can continue logging your diary. Your data will be saved securely on this device, and you’ll need to upload it once you’re back online.",
+                      AppLocalizations.of(context).noInternetHome,
                       style: CustomTypography()
                           .bodyLarge(color: Color(0xFFD26B00)),
                     ),
@@ -1605,7 +1605,7 @@ class WebViewErrorCard extends StatelessWidget {
           ),
           if (!connection)
             Text(
-              "Are you currently offline?",
+              AppLocalizations.of(context).areYouOffline,
               style: CustomTypography().bodyLarge(),
             ),
           Row(
@@ -1613,7 +1613,7 @@ class WebViewErrorCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (buttonText == "Try Again")
+              if (buttonText == AppLocalizations.of(context).tryAgain)
                 Expanded(
                   child: CustomOutlineButton(
                     onClick: onRetry,
@@ -1640,7 +1640,7 @@ class WebViewErrorCard extends StatelessWidget {
                     color: Color(0xFFFF3B30),
                     borderColor: Color(0xFFFF3B30),
                     onClick: !connection ? screenChange : skip,
-                    text: !connection ? "Yes, I'm Offline" : "Skip"),
+                    text: !connection ? AppLocalizations.of(context).yesImOffline : AppLocalizations.of(context).skip),
               )
             ],
           ),
@@ -1650,7 +1650,7 @@ class WebViewErrorCard extends StatelessWidget {
               child: GestureDetector(
                 onTap: _launchEmail,
                 child: Text(
-                  "Contact Researcher",
+                  AppLocalizations.of(context).contactResearcher,
                   textAlign: TextAlign.center,
                   style: CustomTypography().button(color: Color(0xFFFF3B30)),
                 ),
@@ -1738,7 +1738,7 @@ class NoNotificationCard extends StatelessWidget {
                   const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
               children: Wrap(children: [
                 Text(
-                  "Open Settings",
+                  AppLocalizations.of(context).openSettings,
                   style:
                       CustomTypography().button(color: CustomColors.textWhite),
                 ),

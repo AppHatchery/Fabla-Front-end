@@ -1118,7 +1118,7 @@ class DeletePopUp extends StatelessWidget {
             children: [
               // Title
               Text(
-                title ?? "Do you want to delete your response?",
+                title ?? AppLocalizations.of(context).deleteYourResponse,
                 style: CustomTypography().headlineMedium(),
                 textAlign: TextAlign.center,
               ),
@@ -1129,7 +1129,8 @@ class DeletePopUp extends StatelessWidget {
 
               // Message
               Text(
-                subheader ?? "You won't be able to undo this action",
+                subheader ??
+                    AppLocalizations.of(context).youWontBeAbleToUndoThisAction,
                 style: CustomTypography()
                     .bodyLarge()
                     .copyWith(color: CustomColors.textTertiaryContent),
@@ -1145,7 +1146,7 @@ class DeletePopUp extends StatelessWidget {
                   Expanded(
                     child: CustomFlatButton(
                       onClick: () => Navigator.pop(context, true),
-                      text: "Delete",
+                      text: AppLocalizations.of(context).deleteButton,
                       color: CustomColors.fillWhite,
                       borderColor: CustomColors.warningActive,
                       textColor: CustomColors.warningActive,
@@ -1155,7 +1156,7 @@ class DeletePopUp extends StatelessWidget {
                   Expanded(
                     child: CustomFlatButton(
                       onClick: () => Navigator.pop(context, false),
-                      text: "Cancel",
+                      text: AppLocalizations.of(context).cancelButton,
                       color: CustomColors.productNormal,
                       borderColor: CustomColors.productNormal,
                       textColor: CustomColors.fillWhite,
@@ -1345,7 +1346,8 @@ class StudyInfoPopUp extends StatelessWidget {
                 const SizedBox(height: 26),
                 Text.rich(
                   TextSpan(
-                    text: '${AppLocalizations.of(context).ifYouNeedHelpPopUP} ${AppLocalizations.of(context).studyID} ${AppLocalizations.of(context).youMay} ',
+                    text:
+                        '${AppLocalizations.of(context).ifYouNeedHelpPopUP} ${AppLocalizations.of(context).studyID} ${AppLocalizations.of(context).youMay} ',
                     style: CustomTypography().custom(
                         fontSize: 18.sp,
                         fontWeight: FontWeight.w400,
@@ -1419,7 +1421,7 @@ class CompletedPopUp extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: CustomFlatButton(
                   onClick: () => onYes(context),
-                  text: "Yes, I’m done",
+                  text: AppLocalizations.of(context).webviewYesDone,
                   textColor: CustomColors.fillWhite,
                   color: CustomColors.productNormalActive,
                   borderColor: CustomColors.productNormalActive,
@@ -1430,7 +1432,7 @@ class CompletedPopUp extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: CustomFlatButton(
                   onClick: () => Navigator.pop(context, false),
-                  text: "No, take me back",
+                  text: AppLocalizations.of(context).webviewNo,
                   color: CustomColors.fillWhite,
                   textColor: CustomColors.productNormalActive,
                   borderColor: CustomColors.productNormalActive,
@@ -1593,14 +1595,12 @@ class _StudyUpdatePopUpState extends State<StudyUpdatePopUp> {
         textAlign: TextAlign.center,
       ),
       const SizedBox(height: 12),
-      Text(
-          AppLocalizations.of(context).studyUpdateRemoteTextOne,
+      Text(AppLocalizations.of(context).studyUpdateRemoteTextOne,
           style: CustomTypography()
               .bodyMedium(color: CustomColors.textSecondaryContent),
           textAlign: TextAlign.center),
       const SizedBox(height: 24),
-      Text(
-          AppLocalizations.of(context).studyUpdateRemoteTextTwo,
+      Text(AppLocalizations.of(context).studyUpdateRemoteTextTwo,
           style: CustomTypography()
               .bodyMedium(color: CustomColors.textSecondaryContent),
           textAlign: TextAlign.center),
@@ -1610,7 +1610,7 @@ class _StudyUpdatePopUpState extends State<StudyUpdatePopUp> {
           Expanded(
             child: CustomFlatButton(
               onClick: _startUpdate,
-              text:  AppLocalizations.of(context).updateNow,
+              text: AppLocalizations.of(context).updateNow,
               color: CustomColors.productNormal,
               textColor: CustomColors.fillWhite,
               borderColor: CustomColors.productNormal,
@@ -1759,10 +1759,11 @@ class _StudyUpdatePopUpState extends State<StudyUpdatePopUp> {
                 .bodyMedium(color: CustomColors.textSecondaryContent),
             children: [
               TextSpan(
-                  text:
-                  AppLocalizations.of(context).studyUpdateFailedInternetText),
+                  text: AppLocalizations.of(context)
+                      .studyUpdateFailedInternetText),
               TextSpan(
-                text: AppLocalizations.of(context).studyUpdateFailedInternetTextTwo,
+                text: AppLocalizations.of(context)
+                    .studyUpdateFailedInternetTextTwo,
                 style: CustomTypography()
                     .bodyMedium(color: CustomColors.textSecondaryContent)
                     .copyWith(fontStyle: FontStyle.italic),
@@ -1780,10 +1781,10 @@ class _StudyUpdatePopUpState extends State<StudyUpdatePopUp> {
                 .bodyMedium(color: CustomColors.textSecondaryContent),
             children: [
               TextSpan(
-                  text:
-                  AppLocalizations.of(context).studyUpdateFailedText),
+                  text: AppLocalizations.of(context).studyUpdateFailedText),
               TextSpan(
-                text: AppLocalizations.of(context).studyUpdateFailedInternetTextTwo,
+                text: AppLocalizations.of(context)
+                    .studyUpdateFailedInternetTextTwo,
                 style: CustomTypography()
                     .bodyMedium(color: CustomColors.textSecondaryContent)
                     .copyWith(fontStyle: FontStyle.italic),
@@ -1903,19 +1904,21 @@ class StudyUpdateBlockedPopUp extends StatelessWidget {
                     ),
                     Expanded(
                       child: Text.rich(TextSpan(
-                          text: "You have ",
+                          text: AppLocalizations.of(context)
+                              .studyUpdateFailedPendingDiaries1,
                           style: CustomTypography()
                               .bodyLarge(color: CustomColors.pumpkinOrange),
                           children: [
                             TextSpan(
-                              text: "diaries submitted or pending submissions ",
+                              text: AppLocalizations.of(context)
+                                  .studyUpdateFailedPendingDiaries2,
                               style: CustomTypography().bodyLarge(
                                   color: CustomColors.pumpkinOrange,
                                   weight: FontWeight.bold),
                             ),
                             TextSpan(
-                              text:
-                                  "for the day. You cannot update the study right now. Please check again at the start of tomorrow.",
+                              text: AppLocalizations.of(context)
+                                  .studyUpdateFailedPendingDiaries3,
                               style: CustomTypography()
                                   .bodyLarge(color: CustomColors.pumpkinOrange),
                             )

@@ -1,3 +1,4 @@
+import 'package:audio_diaries_flutter/l10n/app_localizations.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 // Error code groups and helper class
@@ -36,46 +37,46 @@ class HttpErrorGroups {
     510
   ];
 
-  static String getErrorMessage(int statusCode) {
+  static String getErrorMessage(AppLocalizations l10n, int statusCode) {
     if (inputOrFormErrors.contains(statusCode)) {
-      return "Something seems wrong with what you entered. Please review and try again, or choose to skip. If you skip, you won’t be able to submit the web survey later, but your other responses will be saved.";
+      return l10n.inputErrorText;
     } else if (loginOrPermissionErrors.contains(statusCode)) {
-      return "You don’t have permission to access this page. Contact the researcher or skip. If you skip, you won’t be able to submit the web survey later, but your other responses will be saved.";
+      return l10n.permissionIssueText;
     } else if (pageNotFoundErrors.contains(statusCode)) {
-      return "The web survey you’re trying to open isn’t available. Contact the researcher or skip. If you skip, you won’t be able to submit it later, but your other responses will be saved.";
+      return l10n.pageNotFoundText;
     } else if (slowOrLostConnectionErrors.contains(statusCode)) {
-      return "It’s taking too long or there were too many requests. Try again shortly or skip. If you skip, you won’t be able to submit it later, but your other responses will be saved.";
+      return l10n.pleaseTryAginText;
     } else if (duplicateOrConflictErrors.contains(statusCode)) {
-      return "We couldn’t save your form. Try again or skip. If you skip, you won’t be able to submit it later, but your other responses will be saved.";
+      return l10n.submissionErrorText;
     } else if (serverOrSystemFailureErrors.contains(statusCode)) {
-      return "Something went wrong on our end. Try again later or skip. If you skip, you won’t be able to submit it later, but your other responses will be saved.";
+      return l10n.serverErrorText;
     }
-    return "It looks like your internet might be slow or disconnected. Please check your connection. You need internet to start this entry.";
+    return l10n.noInternetText;
   }
 
-  static String getErrorTitle(int statusCode) {
+  static String getErrorTitle(AppLocalizations l10n, int statusCode) {
     if (inputOrFormErrors.contains(statusCode)) {
-      return "Input Error";
+      return l10n.inputError;
     } else if (loginOrPermissionErrors.contains(statusCode)) {
-      return "Permission Error";
+      return l10n.permissionIssue;
     } else if (pageNotFoundErrors.contains(statusCode)) {
-      return "Page Not Found";
+      return l10n.pageNotFound;
     } else if (slowOrLostConnectionErrors.contains(statusCode)) {
-      return "Please Try Again";
+      return l10n.pleaseTryAgin;
     } else if (duplicateOrConflictErrors.contains(statusCode)) {
-      return "Submission Error";
+      return l10n.submissionError;
     } else if (serverOrSystemFailureErrors.contains(statusCode)) {
-      return "Server Error";
+      return l10n.serverError;
     }
-    return "Connection Issue";
+    return l10n.connectionIssue;
   }
 
-  static String getErrorButtonText(int statusCode) {
+  static String getErrorButtonText(AppLocalizations l10n, int statusCode) {
     if (loginOrPermissionErrors.contains(statusCode) ||
         pageNotFoundErrors.contains(statusCode)) {
-      return "Contact Researcher";
+      return l10n.contactResearcher;
     }
-    return "Try Again";
+    return l10n.tryAgain;
   }
 
   static String getErrorIcon(int statusCode) {
@@ -107,13 +108,13 @@ class HttpErrorGroups {
     return false;
   }
 
-  static WebViewError getWebViewError(int statusCode) {
+  static WebViewError getWebViewError(AppLocalizations l10n, int statusCode) {
     return WebViewError(
       code: statusCode,
-      title: getErrorTitle(statusCode),
-      message: getErrorMessage(statusCode),
+      title: getErrorTitle(l10n, statusCode),
+      message: getErrorMessage(l10n, statusCode),
       icon: getErrorIcon(statusCode),
-      buttonText: getErrorButtonText(statusCode),
+      buttonText: getErrorButtonText(l10n, statusCode),
       contactResearcher: loginOrPermissionErrors.contains(statusCode) ||
           serverOrSystemFailureErrors.contains(statusCode) ||
           pageNotFoundErrors.contains(statusCode),
@@ -158,46 +159,49 @@ class WebResourceErrorGroups {
     WebResourceErrorType.unsupportedAuthScheme,
   ];
 
-  static String getErrorTitle(WebResourceErrorType errorType) {
+  static String getErrorTitle(
+      AppLocalizations l10n, WebResourceErrorType errorType) {
     if (loginOrPermissionErrors.contains(errorType)) {
-      return "Permission Issue";
+      return l10n.permissionIssue;
     } else if (pageNotFoundErrors.contains(errorType)) {
-      return "Page Not Found";
+      return l10n.pageNotFound;
     } else if (slowOrLostConnectionErrors.contains(errorType)) {
-      return "Connection Issue";
+      return l10n.connectionIssue;
     } else if (duplicateOrConflictErrors.contains(errorType)) {
-      return "Submission Error";
+      return l10n.submissionError;
     } else if (serverOrSystemFailureErrors.contains(errorType)) {
-      return "Server Error";
+      return l10n.serverError;
     } else if (inputOrFormErrors.contains(errorType)) {
-      return "Input Error";
+      return l10n.inputError;
     }
-    return "Connection Issue";
+    return l10n.connectionIssue;
   }
 
-  static String getErrorMessage(WebResourceErrorType errorType) {
+  static String getErrorMessage(
+      AppLocalizations l10n, WebResourceErrorType errorType) {
     if (loginOrPermissionErrors.contains(errorType)) {
-      return "You don’t have permission to access this page. Contact the researcher or skip. If you skip, you won’t be able to submit the web survey later, but your other responses will be saved.";
+      return l10n.permissionIssueText;
     } else if (pageNotFoundErrors.contains(errorType)) {
-      return "The web survey you’re trying to open isn’t available. Contact the researcher or skip. If you skip, you won’t be able to submit it later, but your other responses will be saved.";
+      return l10n.pageNotFoundText;
     } else if (slowOrLostConnectionErrors.contains(errorType)) {
-      return "It’s taking too long or there were too many requests. Try again shortly or skip. If you skip, you won’t be able to submit it later, but your other responses will be saved.";
+      return l10n.pleaseTryAginText;
     } else if (duplicateOrConflictErrors.contains(errorType)) {
-      return "We couldn’t save your form. Try again or skip. If you skip, you won’t be able to submit it later, but your other responses will be saved.";
+      return l10n.submissionErrorText;
     } else if (serverOrSystemFailureErrors.contains(errorType)) {
-      return "Something went wrong on our end. Try again later or skip. If you skip, you won’t be able to submit it later, but your other responses will be saved.";
+      return l10n.serverErrorText;
     } else if (inputOrFormErrors.contains(errorType)) {
-      return "Something seems wrong with what you entered. Please review and try again, or choose to skip. If you skip, you won’t be able to submit the web survey later, but your other responses will be saved.";
+      return l10n.inputErrorText;
     }
-    return "It looks like your internet might be slow or disconnected. Please check your connection. You need internet to start this entry.";
+    return l10n.noInternetText;
   }
 
-  static String getErrorButtonText(WebResourceErrorType errorType) {
+  static String getErrorButtonText(
+      AppLocalizations l10n, WebResourceErrorType errorType) {
     if (loginOrPermissionErrors.contains(errorType) ||
         pageNotFoundErrors.contains(errorType)) {
-      return "Contact Researcher";
+      return l10n.contactResearcher;
     }
-    return "Try Again";
+    return l10n.tryAgain;
   }
 
   static String getErrorIcon(WebResourceErrorType errorType) {
@@ -229,29 +233,30 @@ class WebResourceErrorGroups {
     return false;
   }
 
-  static WebViewError getWebViewError(WebResourceErrorType errorType) {
+  static WebViewError getWebViewError(
+      AppLocalizations l10n, WebResourceErrorType errorType) {
     return WebViewError(
         errorType: errorType,
-        title: getErrorTitle(errorType),
-        message: getErrorMessage(errorType),
+        title: getErrorTitle(l10n, errorType),
+        message: getErrorMessage(l10n, errorType),
         icon: getErrorIcon(errorType),
-        buttonText: getErrorButtonText(errorType),
+        buttonText: getErrorButtonText(l10n, errorType),
         contactResearcher: loginOrPermissionErrors.contains(errorType) ||
             serverOrSystemFailureErrors.contains(errorType) ||
             pageNotFoundErrors.contains(errorType),
         connected: getConnectionStatus(errorType));
   }
 
-  static WebViewError getNoInternetWebViewError({bool initial = false}) {
+  static WebViewError getNoInternetWebViewError(AppLocalizations l10n,
+      {bool initial = false}) {
     return WebViewError(
-        title: initial ? "Connection Issue" : "No Internet Connection",
-        message: initial
-            ? "It looks like your internet might be slow or disconnected. Please check your connection. You need internet to start this entry."
-            : "We’re unable to load the survey due to no internet connection. Reconnect or skip to continue. If you skip, you won’t be able to submit the web survey later, but your remaining responses will still be recorded.",
+        title: initial ? l10n.connectionIssue : l10n.noInternetConnection,
+        message:
+            initial ? l10n.connectionIssueText : l10n.noInternetConnectionText,
         icon: initial
             ? "assets/images/icons/link_off.png"
             : "assets/images/icons/android_wifi_3_bar_off.png",
-        buttonText: "Try Again",
+        buttonText: l10n.tryAgain,
         contactResearcher: false,
         connected: initial ? false : true);
   }

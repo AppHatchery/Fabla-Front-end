@@ -138,8 +138,10 @@ class _NotificationAccessPageState extends State<NotificationAccessPage>
                           children: [
                             Text(
                               granted != null && granted == true
-                                  ? AppLocalizations.of(context).makeSureYouHaveSoundOn
-                                  : AppLocalizations.of(context).turnOnNotificationsTimely,
+                                  ? AppLocalizations.of(context)
+                                      .makeSureYouHaveSoundOn
+                                  : AppLocalizations.of(context)
+                                      .turnOnNotificationsTimely,
                               style: CustomTypography()
                                   .headlineLarge(color: CustomColors.textWhite),
                             ),
@@ -186,7 +188,7 @@ class _NotificationAccessPageState extends State<NotificationAccessPage>
   Widget illustrations(double width) {
     if (granted == null || (granted == true && batteryOptimization)) {
       return Image.asset(
-        "assets/images/notification_example.png",
+        _notificationExampleAsset(context),
         width: width,
       );
     } else if (granted == false && requested) {
@@ -213,7 +215,7 @@ class _NotificationAccessPageState extends State<NotificationAccessPage>
                 ),
                 Flexible(
                   child: Text(
-                      AppLocalizations.of(context).notificationWarning,
+                    AppLocalizations.of(context).notificationWarning,
                     style: CustomTypography()
                         .bodyLarge(color: CustomColors.pumpkinOrange),
                   ),
@@ -308,6 +310,16 @@ class _NotificationAccessPageState extends State<NotificationAccessPage>
     }
 
     return const SizedBox.shrink();
+  }
+
+  /// Picks the example screenshot matching the app's resolved locale.
+  /// Anything other than German uses the English image, mirroring the
+  /// English fallback in MaterialApp's localeListResolutionCallback.
+  String _notificationExampleAsset(BuildContext context) {
+    final languageCode = Localizations.localeOf(context).languageCode;
+    return languageCode == 'de'
+        ? 'assets/images/DE_exmaple.png'
+        : 'assets/images/notification_example.png';
   }
 
   void navigateToNextPage(BuildContext context) async {

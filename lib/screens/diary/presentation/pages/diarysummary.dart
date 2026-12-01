@@ -1,9 +1,11 @@
+import 'package:audio_diaries_flutter/core/utils/webview_response.dart';
 import 'dart:io';
 
 import 'package:audio_diaries_flutter/core/usecases/diary.dart' show diaryEnd;
 import 'package:audio_diaries_flutter/core/usecases/notifications.dart';
 import 'package:audio_diaries_flutter/core/usecases/page_timer.dart';
 import 'package:audio_diaries_flutter/core/utils/types.dart';
+import 'package:audio_diaries_flutter/l10n/app_localizations.dart';
 import 'package:audio_diaries_flutter/main.dart';
 import 'package:audio_diaries_flutter/screens/diary/data/diary.dart';
 import 'package:audio_diaries_flutter/screens/diary/data/prompt.dart';
@@ -134,7 +136,7 @@ class _DiarySummaryPageState extends State<DiarySummaryPage>
                     iconSize: 15.0,
                   ),
                   title: Text(
-                    "Response Summary",
+                    AppLocalizations.of(context).responseSummary,
                     style: CustomTypography()
                         .headlineMedium(color: CustomColors.textNormalContent),
                   ),
@@ -268,7 +270,7 @@ class _DiarySummaryPageState extends State<DiarySummaryPage>
             alignment: Alignment.bottomCenter,
             child: CustomFlatButton(
               onClick: () => submitDiary(diary),
-              text: "Submit My Response",
+              text: AppLocalizations.of(context).submitMyResponse,
               color: CustomColors.productNormal,
               textColor: CustomColors.textWhite,
             ),
@@ -310,7 +312,7 @@ class _DiarySummaryPageState extends State<DiarySummaryPage>
                             children: [
                               Icon(Icons.edit_note_sharp,
                                   color: Color(0xFF4186F5), size: 24),
-                              Text(' Edit',
+                              Text(AppLocalizations.of(context).edit,
                                   style: CustomTypography()
                                       .button(color: Color(0xFF4186F5)))
                             ],
@@ -504,7 +506,7 @@ class _DiarySummaryPageState extends State<DiarySummaryPage>
         final width = MediaQuery.of(context).size.width;
         return prompt.answer == null
             ? const SizedBox.shrink()
-            : prompt.answer?.response?.firstOrNull?.contains("Item was skipped due to:") ?? true
+            : isWebviewSkipped(prompt.answer?.response?.firstOrNull)
                 ? Container(
                     width: width,
                     padding:
@@ -523,7 +525,9 @@ class _DiarySummaryPageState extends State<DiarySummaryPage>
                         width: 5,
                       ),
                       Expanded(
-                        child: Text(prompt.answer?.response?.firstOrNull ?? "",
+                        child: Text(
+                    AppLocalizations.of(context).webviewNotSkipped(
+                        webviewSkipReason(prompt.answer?.response?.firstOrNull)),
                             style: CustomTypography().bodyMedium(
                               color: Color(0xFFFF3B30))
                         ),
@@ -548,7 +552,7 @@ class _DiarySummaryPageState extends State<DiarySummaryPage>
                         width: 5,
                       ),
                       Expanded(
-                        child: Text("Survey response collected",
+                        child: Text(AppLocalizations.of(context).webviewSurveySaved,
                             style: CustomTypography()
                                 .bodyLarge(color: CustomColors.textSecondaryContent),
                             maxLines: 1,

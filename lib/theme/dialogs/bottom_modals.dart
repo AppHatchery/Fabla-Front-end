@@ -28,6 +28,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../core/usecases/webview_survey_detector.dart';
 import '../../core/utils/formatter.dart';
+import '../../l10n/app_localizations.dart';
 import '../../services/crashlytics_service.dart';
 import '../components/buttons.dart';
 import '../custom_icons.dart';
@@ -248,12 +249,12 @@ class _BottomRecordingModalState extends State<BottomRecordingModal>
                   children: [
                     Text(
                       recordingState.isPaused
-                          ? "Resume Recording"
+                          ? AppLocalizations.of(context).resumeRecording
                           : recordingState.isRecording
-                              ? "Recording"
+                              ? AppLocalizations.of(context).recording
                               : isCompleted
-                                  ? "Save Recording"
-                                  : "Start Recording",
+                                  ? AppLocalizations.of(context).saveRecording
+                                  : AppLocalizations.of(context).startRecording,
                       style: CustomTypography().custom(
                         color: CustomColors.fillWhite,
                         fontWeight: FontWeight.w500,
@@ -453,9 +454,10 @@ class _BottomRecordingModalState extends State<BottomRecordingModal>
                     child: _buildControlButton(
                       icon: CupertinoIcons.stop_fill,
                       size: recordingState.isPaused ? 24 : 34,
-                      onPressed: recordingState.elapsed < const Duration(seconds: 1)
-                          ? null
-                          : () => unawaited(_recordingService.stop()),
+                      onPressed:
+                          recordingState.elapsed < const Duration(seconds: 1)
+                              ? null
+                              : () => unawaited(_recordingService.stop()),
                       color: CustomColors.warningActive,
                     ),
                   ),
@@ -1046,7 +1048,7 @@ class _BottomTextModalState extends State<BottomTextModal>
             cursorColor: CustomColors.productNormal,
             style: CustomTypography().bodyLarge(),
             decoration: InputDecoration(
-              hintText: "Type your response here",
+              hintText: AppLocalizations.of(context).typeYourResponseHere,
               hintStyle: CustomTypography()
                   .bodyLarge(color: CustomColors.textSecondaryContent),
               enabledBorder: OutlineInputBorder(
@@ -1089,7 +1091,7 @@ class _BottomTextModalState extends State<BottomTextModal>
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
-                    "OK",
+                    AppLocalizations.of(context).oK,
                     style: CustomTypography().button(
                         color: !disabled
                             ? CustomColors.textWhite
@@ -1418,7 +1420,7 @@ class _BottomWebViewModalState extends State<BottomWebViewModal> {
             child: CustomFlatButton(
               isDisabled: (completed == false),
               onClick: () => popUp(),
-              text: "Finish",
+              text: AppLocalizations.of(context).webviewFinish,
             ),
           )
         ],
@@ -1439,7 +1441,7 @@ class _BottomWebViewModalState extends State<BottomWebViewModal> {
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => CompletedPopUp(
-        title: "Have you completed the survey?",
+        title: AppLocalizations.of(context).completedSurvey,
         onYes: (ctx) => Navigator.pop(ctx, true),
         onSkip: (ctx) {
           errorText = "survey skipped";

@@ -32,7 +32,6 @@ class LoginCubit extends Cubit<LoginState> {
     try {
       final result = await repository.verify(code);
 
-
       if (result['success'] == true) {
         try {
           final setupRepository = SetupRepository();
@@ -50,8 +49,9 @@ class LoginCubit extends Cubit<LoginState> {
             "status": "warning",
           });
           //on first attempt, show warning if the user is already logged in
-          if(secondAttempt == false){
-            emit(const LoginWarning("The ID you entered is already in use. Please confirm that this is the correct ID, or contact your study researcher if you’re unsure"));
+          if (secondAttempt == false) {
+            emit(const LoginWarning(
+                "The ID you entered is already in use. Please confirm that this is the correct ID, or contact your study researcher if you’re unsure"));
             secondAttempt = true;
           } else {
             //login in on second attempt
@@ -81,5 +81,4 @@ class LoginCubit extends Cubit<LoginState> {
       emit(const LoginError("Something went wrong"));
     }
   }
-
 }

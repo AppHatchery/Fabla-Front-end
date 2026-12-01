@@ -7,7 +7,6 @@ import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
-import 'app_localizations_es.dart';
 
 // ignore_for_file: type=lint
 
@@ -96,8 +95,7 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('de'),
-    Locale('en'),
-    Locale('es')
+    Locale('en')
   ];
 
   /// Title of the welcome screen
@@ -442,6 +440,18 @@ abstract class AppLocalizations {
   /// **'All set {name}, here is your study schedule'**
   String studyPlanText(String name);
 
+  /// No description provided for @onboardingError.
+  ///
+  /// In en, this message translates to:
+  /// **'Uh oh, looks like something went wrong!'**
+  String get onboardingError;
+
+  /// No description provided for @onboardingNoInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Uh oh, looks like your internet might be slow or disconnected!'**
+  String get onboardingNoInternet;
+
   /// No description provided for @aBlueDotStudyPlanCalendar.
   ///
   /// In en, this message translates to:
@@ -466,6 +476,18 @@ abstract class AppLocalizations {
   /// **'Congratulations! {icon} You are all set! Your participation is invaluable to our research. We\'re thrilled to have you on board!'**
   String finishedText(Object icon);
 
+  /// Prefix for the current day's group header in the diary history list
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// Prefix for the previous day's group header in the diary history list
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
   /// Title of the daily goal section on the home page
   ///
   /// In en, this message translates to:
@@ -489,6 +511,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today\'s Entries'**
   String get todaysEntries;
+
+  /// The diary is ready to start
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to Start'**
+  String get readyToStart;
+
+  /// The diary has been started
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing'**
+  String get onGoing;
+
+  /// The diary has been submitted
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get submitted;
+
+  /// The diary has been completed but not yet uploaded
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting Submission'**
+  String get awaitingSubmission;
+
+  /// The diary has been missed
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get missed;
+
+  /// The diary can be answered more than once
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple submission allowed'**
+  String get multipleSubmissionsAllowed;
+
+  /// No diary has been recorded yet
+  ///
+  /// In en, this message translates to:
+  /// **'No Response Recorded Yet'**
+  String get noResponsesRecordedYet;
+
+  /// diary will appear as you progress through the study
+  ///
+  /// In en, this message translates to:
+  /// **'Your past responses will be available here as you progress through the study.'**
+  String get noResponsesRecordedYetBody;
 
   /// Label for the Study tab in the bottom navigation bar
   ///
@@ -520,6 +590,12 @@ abstract class AppLocalizations {
   /// **'Compensation Details'**
   String get compensationDetails;
 
+  /// No description provided for @totalCompensation.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Compensation'**
+  String get totalCompensation;
+
   /// Expandable help link on the incentives screen
   ///
   /// In en, this message translates to:
@@ -544,11 +620,11 @@ abstract class AppLocalizations {
   /// **'Total'**
   String get total;
 
-  /// Fragment shown before the entry count required to earn a completion bonus
+  /// Label for the completion bonus: entries needed to earn it out of the total entries
   ///
   /// In en, this message translates to:
-  /// **'Bonus When You Complete {entries} entries'**
-  String bonusText(int entries);
+  /// **'Bonus When You Complete {required}/{total}'**
+  String bonusText(int required, int total);
 
   /// get your bonus text
   ///
@@ -802,6 +878,24 @@ abstract class AppLocalizations {
   /// **'You are trying to make a manual update to the study. Only proceed if you have received a request from your researcher to update your study.'**
   String get studyUpdateWarningText;
 
+  /// No description provided for @studyUpdateFailedPendingDiaries1.
+  ///
+  /// In en, this message translates to:
+  /// **'You have '**
+  String get studyUpdateFailedPendingDiaries1;
+
+  /// No description provided for @studyUpdateFailedPendingDiaries2.
+  ///
+  /// In en, this message translates to:
+  /// **'diaries submitted or pending submissions '**
+  String get studyUpdateFailedPendingDiaries2;
+
+  /// No description provided for @studyUpdateFailedPendingDiaries3.
+  ///
+  /// In en, this message translates to:
+  /// **'for the day. You cannot update the study right now. Please check again at the start of tomorrow.'**
+  String get studyUpdateFailedPendingDiaries3;
+
   /// No description provided for @takeMeBack.
   ///
   /// In en, this message translates to:
@@ -813,6 +907,450 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Proceed'**
   String get proceed;
+
+  /// No description provided for @leaveStudyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to leave this study?'**
+  String get leaveStudyTitle;
+
+  /// No description provided for @leaveStudyText1.
+  ///
+  /// In en, this message translates to:
+  /// **'This action is final. All data stored on this device will be '**
+  String get leaveStudyText1;
+
+  /// No description provided for @leaveStudyText2.
+  ///
+  /// In en, this message translates to:
+  /// **' permanently removed.'**
+  String get leaveStudyText2;
+
+  /// No description provided for @leaveStudyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note: '**
+  String get leaveStudyNote;
+
+  /// No description provided for @leaveStudyText3.
+  ///
+  /// In en, this message translates to:
+  /// **'You are exiting the daily diary component '**
+  String get leaveStudyText3;
+
+  /// No description provided for @leaveStudyonly.
+  ///
+  /// In en, this message translates to:
+  /// **'only.  '**
+  String get leaveStudyonly;
+
+  /// No description provided for @leaveStudyText4.
+  ///
+  /// In en, this message translates to:
+  /// **'To completely withdraw from the research study and have your data removed, please contact the research team.'**
+  String get leaveStudyText4;
+
+  /// No description provided for @question.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get question;
+
+  /// Response Summary title
+  ///
+  /// In en, this message translates to:
+  /// **'Response Summary'**
+  String get responseSummary;
+
+  /// Submit response button text
+  ///
+  /// In en, this message translates to:
+  /// **'Submit My Response'**
+  String get submitMyResponse;
+
+  /// Edit Response title
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Response'**
+  String get editResponse;
+
+  /// Back to summary button text
+  ///
+  /// In en, this message translates to:
+  /// **'Back To Summary'**
+  String get backToSummary;
+
+  /// Free text button
+  ///
+  /// In en, this message translates to:
+  /// **'Type My Answer'**
+  String get typeMyAnswer;
+
+  /// hint for Free text question
+  ///
+  /// In en, this message translates to:
+  /// **'Please type your answer:'**
+  String get pleaseTypeYourAnswer;
+
+  /// hint for free text question
+  ///
+  /// In en, this message translates to:
+  /// **'Type your response here'**
+  String get typeYourResponseHere;
+
+  /// No description provided for @oK.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get oK;
+
+  /// No description provided for @myAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'My Answer'**
+  String get myAnswer;
+
+  /// No description provided for @deleteYourResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to delete your response?'**
+  String get deleteYourResponse;
+
+  /// No description provided for @youWontBeAbleToUndoThisAction.
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t be able to undo this action'**
+  String get youWontBeAbleToUndoThisAction;
+
+  /// No description provided for @deleteButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteButton;
+
+  /// No description provided for @cancelButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelButton;
+
+  /// No description provided for @recordMyResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Record My Response'**
+  String get recordMyResponse;
+
+  /// No description provided for @or.
+  ///
+  /// In en, this message translates to:
+  /// **'OR'**
+  String get or;
+
+  /// No description provided for @startRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Recording'**
+  String get startRecording;
+
+  /// No description provided for @recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get recording;
+
+  /// No description provided for @resumeRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume Recording'**
+  String get resumeRecording;
+
+  /// No description provided for @saveRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Recording'**
+  String get saveRecording;
+
+  /// No description provided for @takePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a Picture'**
+  String get takePicture;
+
+  /// No description provided for @addAnotherPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Another Picture'**
+  String get addAnotherPicture;
+
+  /// No description provided for @takeVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a Video'**
+  String get takeVideo;
+
+  /// No description provided for @timeLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Length'**
+  String get timeLength;
+
+  /// No description provided for @startTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Timer Now'**
+  String get startTimer;
+
+  /// No description provided for @timesUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Time\'s Up!'**
+  String get timesUp;
+
+  /// No description provided for @stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stop;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'SAVE'**
+  String get save;
+
+  /// No description provided for @webViewButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap here to respond'**
+  String get webViewButton;
+
+  /// No description provided for @clickNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Please click ‘Next’ to proceed'**
+  String get clickNext;
+
+  /// No description provided for @thankYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you'**
+  String get thankYou;
+
+  /// No description provided for @completedSurvey.
+  ///
+  /// In en, this message translates to:
+  /// **'Have you completed the survey?'**
+  String get completedSurvey;
+
+  /// No description provided for @webviewYesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, I’m done'**
+  String get webviewYesDone;
+
+  /// No description provided for @webviewNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No, take me back'**
+  String get webviewNo;
+
+  /// No description provided for @webviewFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get webviewFinish;
+
+  /// No description provided for @unableToCompleteWebview.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to Complete'**
+  String get unableToCompleteWebview;
+
+  /// No description provided for @webSurvey.
+  ///
+  /// In en, this message translates to:
+  /// **'Web Survey'**
+  String get webSurvey;
+
+  /// No description provided for @youCanReachOutTo.
+  ///
+  /// In en, this message translates to:
+  /// **'You can reach out to the researcher to complete it.'**
+  String get youCanReachOutTo;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Again'**
+  String get tryAgain;
+
+  /// No description provided for @connectionIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection Issue'**
+  String get connectionIssue;
+
+  /// No description provided for @noInternetConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'No Internet Connection'**
+  String get noInternetConnection;
+
+  /// No description provided for @connectionIssueText.
+  ///
+  /// In en, this message translates to:
+  /// **'It looks like your internet might be slow or disconnected. Please check your connection. You need internet to start this entry.'**
+  String get connectionIssueText;
+
+  /// No description provided for @noInternetConnectionText.
+  ///
+  /// In en, this message translates to:
+  /// **'We’re unable to load the survey due to no internet connection. Reconnect or skip to continue. If you skip, you won’t be able to submit the web survey later, but your remaining responses will still be recorded.'**
+  String get noInternetConnectionText;
+
+  /// No description provided for @areYouOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you currently offline?'**
+  String get areYouOffline;
+
+  /// No description provided for @yesImOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, I\'m Offline'**
+  String get yesImOffline;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @permissionIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Berechtigungsproblem'**
+  String get permissionIssue;
+
+  /// No description provided for @pageNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Seite nicht gefunden'**
+  String get pageNotFound;
+
+  /// No description provided for @pleaseTryAgin.
+  ///
+  /// In en, this message translates to:
+  /// **'Bitte versuche es erneut'**
+  String get pleaseTryAgin;
+
+  /// No description provided for @submissionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Fehler beim Absenden'**
+  String get submissionError;
+
+  /// No description provided for @serverError.
+  ///
+  /// In en, this message translates to:
+  /// **'Serverfehler'**
+  String get serverError;
+
+  /// No description provided for @inputError.
+  ///
+  /// In en, this message translates to:
+  /// **'Eingabefehler'**
+  String get inputError;
+
+  /// No description provided for @permissionIssueText.
+  ///
+  /// In en, this message translates to:
+  /// **'You don’t have permission to access this page. Contact the researcher or skip. If you skip, you won’t be able to submit the web survey later, but your other responses will be saved.'**
+  String get permissionIssueText;
+
+  /// No description provided for @pageNotFoundText.
+  ///
+  /// In en, this message translates to:
+  /// **'he web survey you’re trying to open isn’t available. Contact the researcher or skip. If you skip, you won’t be able to submit it later, but your other responses will be saved.'**
+  String get pageNotFoundText;
+
+  /// No description provided for @pleaseTryAginText.
+  ///
+  /// In en, this message translates to:
+  /// **'It’s taking too long or there were too many requests. Try again shortly or skip. If you skip, you won’t be able to submit it later, but your other responses will be saved.'**
+  String get pleaseTryAginText;
+
+  /// No description provided for @submissionErrorText.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t save your form. Try again or skip. If you skip, you won’t be able to submit it later, but your other responses will be saved.'**
+  String get submissionErrorText;
+
+  /// No description provided for @serverErrorText.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong on our end. Try again later or skip. If you skip, you won’t be able to submit it later, but your other responses will be saved.'**
+  String get serverErrorText;
+
+  /// No description provided for @inputErrorText.
+  ///
+  /// In en, this message translates to:
+  /// **'Something seems wrong with what you entered. Please review and try again, or choose to skip. If you skip, you won’t be able to submit the web survey later, but your other responses will be saved.'**
+  String get inputErrorText;
+
+  /// No description provided for @noInternetText.
+  ///
+  /// In en, this message translates to:
+  /// **'It looks like your internet might be slow or disconnected. Please check your connection. You need internet to start this entry.'**
+  String get noInternetText;
+
+  /// No description provided for @weeklyGoalSubmitPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit at least {count} {count, plural, =1{entry} other{entries}} this week to complete your goal.'**
+  String weeklyGoalSubmitPrompt(int count);
+
+  /// No description provided for @studyCalendarNoLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'No days logged yet - Make sure to look out for your upcoming diaries'**
+  String get studyCalendarNoLogged;
+
+  /// No description provided for @studyCalendarActiveDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day active - You’re doing GOOD! Keep working towards the goals} other{{count} days active - You’re doing GREAT! Keep working towards the goals}}'**
+  String studyCalendarActiveDays(int count);
+
+  /// Bonus message for the user
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more entry to your {bonus} bonus!} other{{count} more entries to your {bonus} bonus!}}'**
+  String bonusMessage(int count, String bonus);
+
+  /// No description provided for @webviewSurveySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Survey response collected'**
+  String get webviewSurveySaved;
+
+  /// No description provided for @webviewNotSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Item was skipped due to: {errorText}'**
+  String webviewNotSkipped(String errorText);
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **' Edit'**
+  String get edit;
+
+  /// No description provided for @noInternetHome.
+  ///
+  /// In en, this message translates to:
+  /// **'You can continue logging your diary. Your data will be saved securely on this device, and you’ll need to upload it once you’re back online.'**
+  String get noInternetHome;
 }
 
 class _AppLocalizationsDelegate
@@ -826,7 +1364,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['de', 'en', 'es'].contains(locale.languageCode);
+      <String>['de', 'en'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -839,8 +1377,6 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
-    case 'es':
-      return AppLocalizationsEs();
   }
 
   throw FlutterError(

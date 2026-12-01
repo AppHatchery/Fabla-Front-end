@@ -120,7 +120,6 @@ class _StudyLoginState extends State<StudyLogin> with WidgetsBindingObserver {
                   ),
                 ),
               ),
-
               Padding(
                 padding: EdgeInsets.fromLTRB(
                   16,
@@ -129,10 +128,10 @@ class _StudyLoginState extends State<StudyLogin> with WidgetsBindingObserver {
                   MediaQuery.of(context).viewInsets.bottom > 0
                       ? MediaQuery.of(context).viewInsets.bottom + 16
                       : (bottomPadding > 0
-                      ? bottomPadding + 34
-                      : (isIos ? 68 : 34)),
+                          ? bottomPadding + 34
+                          : (isIos ? 68 : 34)),
                 ),
-              child: BlocConsumer<StudyLoginCubit, StudyLoginState>(
+                child: BlocConsumer<StudyLoginCubit, StudyLoginState>(
                   builder: (context, state) {
                     if (state is StudyLoginInitial) {
                       return initialLogin();
@@ -191,7 +190,8 @@ class _StudyLoginState extends State<StudyLogin> with WidgetsBindingObserver {
                     const SizedBox(
                       height: 24,
                     ),
-                    Text( "${AppLocalizations.of(context).welcomeToFabla} ${Strings.wavingEmoji}",
+                    Text(
+                        "${AppLocalizations.of(context).welcomeToFabla} ${Strings.wavingEmoji}",
                         style: CustomTypography()
                             .headlineLarge(color: CustomColors.textWhite)),
                     const SizedBox(
@@ -294,23 +294,22 @@ class _StudyLoginState extends State<StudyLogin> with WidgetsBindingObserver {
   void verify() {
     final code = controller.text.trim();
 
-      if (code.isNotEmpty) {
-        cubit.login(code);
-      } else {
-        setState(() {
-          error = true;
-          message = AppLocalizations.of(context).studyStringEmpty;
-        });
-        return;
-      }
+    if (code.isNotEmpty) {
+      cubit.login(code);
+    } else {
+      setState(() {
+        error = true;
+        message = AppLocalizations.of(context).studyStringEmpty;
+      });
+      return;
+    }
   }
 
-Future<void> launchEmail() async {
+  Future<void> launchEmail() async {
     await ParticipantAndExperimentDetails().loginSupportEmail(
         subject: 'Fabla Participant Login Issue',
         body: 'Describe the issue you are facing',
-        example: ': e.g. My study string is not working'
-    );
+        example: ': e.g. My study string is not working');
   }
 
   Future<void> track(int spent, String status) async {

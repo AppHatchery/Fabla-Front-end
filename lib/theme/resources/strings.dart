@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import 'package:audio_diaries_flutter/l10n/app_localizations.dart';
+import 'package:flutter/widgets.dart';
+
 class Strings {
   static String lorem =
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc cursus orci est, nec pretium diam elementum ut. Donec a metus lobortis, vestibulum elit at, tincidunt sapien. Praesent eget urna id augue elementum mattis non quis turpis. Vivamus lacinia gravida nulla, ac efficitur magna consectetur non. Praesent laoreet turpis tortor, sit amet cursus libero sollicitudin ac. Proin sed mauris quis ipsum dapibus sagittis. Aenean a iaculis lacus. Pellentesque sed ante vel tortor bibendum egestas. \n \n Suspendisse nisl urna, volutpat at elit varius, mollis fermentum ante. Sed iaculis, dolor eu pharetra faucibus, dui sapien elementum ante, eu interdum neque ipsum commodo purus. Vivamus ac urna consequat, placerat libero sit amet, aliquam dui. Quisque efficitur id orci in tempus. Cras tincidunt ante nec congue sollicitudin. Phasellus placerat placerat ligula, sit amet accumsan dolor aliquam ac. Sed in nunc et nisl pretium rhoncus a eget odio. Suspendisse efficitur luctus accumsan. Phasellus blandit metus ut velit rutrum, sed lacinia enim volutpat. Nam mollis, ligula eget dictum ornare, diam nibh sodales mi, vel convallis turpis est vel risus.";
@@ -33,8 +36,10 @@ class Strings {
       "Please try to talk without stopping for about 5 minutes. Talk about whatever comes to your mind, as if you were sharing with a friend. Do not worry about pauses, stutters, or having the right things to say. We are interested in anything about your experience today that you are willing to share. \n \nIt is OK if there is overlap with what you talked about for the previous question.";
 
   //Ttitle and subheader text for when deleting responses from diary page
-  static String deletePopUpTitle = "Do you want to delete your response?";
-  static String deletePopUpSubheader = "You won't be able to undo this action";
+  static String deletePopUpTitle(BuildContext context) =>
+      AppLocalizations.of(context).deleteYourResponse;
+  static String deletePopUpSubheader(BuildContext context) =>
+      AppLocalizations.of(context).youWontBeAbleToUndoThisAction;
 
   //Subheader text for deleting responses from history page
   static String deleteTextResponse =

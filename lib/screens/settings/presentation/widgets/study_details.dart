@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:audio_diaries_flutter/l10n/app_localizations.dart';
 import 'package:audio_diaries_flutter/screens/home/data/experiment.dart';
 import 'package:audio_diaries_flutter/services/pendo_service.dart';
 import 'package:audio_diaries_flutter/theme/components/buttons.dart';
@@ -59,7 +60,7 @@ class _SettingsStudyDetailsState extends State<SettingsStudyDetails> {
           children: [
             Flexible(
               child: Text(
-                "Study Details",
+                AppLocalizations.of(context).studyDetails,
                 style: CustomTypography()
                     .titleLarge(color: CustomColors.textNormalContent),
               ),
@@ -87,7 +88,7 @@ class _SettingsStudyDetailsState extends State<SettingsStudyDetails> {
                         children: [
                           Flexible(
                             child: Text(
-                              "Last Updated: $lastUpdated",
+                              "${AppLocalizations.of(context).lastUpdated}: $lastUpdated",
                               style: CustomTypography().custom(
                                   color: CustomColors.textTertiaryContent,
                                   fontWeight: FontWeight.w400),
@@ -136,7 +137,7 @@ class _SettingsStudyDetailsState extends State<SettingsStudyDetails> {
                             children: Wrap(children: [
                               Center(
                                 child: Text(
-                                  "View Details",
+                                  AppLocalizations.of(context).viewDetials,
                                   style: CustomTypography()
                                       .button(color: CustomColors.textWhite),
                                 ),
@@ -160,7 +161,7 @@ class _SettingsStudyDetailsState extends State<SettingsStudyDetails> {
                                 horizontal: 24.0, vertical: 8.0),
                             children: Wrap(children: [
                               Center(
-                                child: Text("Update Study",
+                                child: Text(AppLocalizations.of(context).updateStudy,
                                     style: CustomTypography().button(
                                       color: CustomColors.productNormal,
                                     )),
@@ -181,7 +182,7 @@ class _SettingsStudyDetailsState extends State<SettingsStudyDetails> {
             textColor: CustomColors.productNormalActive,
             borderColor: CustomColors.productBorderNormal,
             onClick: launchEmailMethod,
-            text: "Contact Researcher"),
+            text: AppLocalizations.of(context).contactResearcher),
       ],
     );
   }

@@ -7,6 +7,7 @@ import 'package:audio_diaries_flutter/theme/components/cards.dart';
 import 'package:audio_diaries_flutter/theme/custom_colors.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:audio_diaries_flutter/l10n/app_localizations.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../core/utils/errorCodes.dart';
@@ -37,6 +38,7 @@ class CustomWebViewWidgetState extends State<CustomWebViewWidget> {
   bool loading = false;
   WebViewError? webViewError;
   bool timeOut = true;
+  bool _invalidUrl = false;
 
   late final uri = Uri.tryParse(widget.url);
   String currentUrl = "";
@@ -90,6 +92,7 @@ class CustomWebViewWidgetState extends State<CustomWebViewWidget> {
                 setState(() {
                   webViewError =
                       WebResourceErrorGroups.getNoInternetWebViewError(
+                          AppLocalizations.of(context),
                           initial: true);
                   loading = false;
                 });
@@ -101,6 +104,7 @@ class CustomWebViewWidgetState extends State<CustomWebViewWidget> {
             if (mounted) {
               setState(() {
                 webViewError = WebResourceErrorGroups.getWebViewError(
+                    AppLocalizations.of(context),
                     error.errorType ?? WebResourceErrorType.unknown);
                 loading = false;
               });
@@ -136,6 +140,7 @@ class CustomWebViewWidgetState extends State<CustomWebViewWidget> {
             if (mounted) {
               setState(() {
                 webViewError = HttpErrorGroups.getWebViewError(
+                    AppLocalizations.of(context),
                     error.response?.statusCode ?? 404);
                 loading = false;
               });
@@ -148,12 +153,23 @@ class CustomWebViewWidgetState extends State<CustomWebViewWidget> {
         ..loadRequest(Uri.parse(widget.url));
     } else {
       // Handle invalid URL at start
+      // The localized error is built in didChangeDependencies, because
+      // AppLocalizations is not available from initState.
       loading = false;
-      webViewError = HttpErrorGroups.getWebViewError(404);
+      _invalidUrl = true;
 
       // Cancel any survey checking
       _checkTimer?.cancel();
       _startTimer?.cancel();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_invalidUrl && webViewError == null) {
+      webViewError =
+          HttpErrorGroups.getWebViewError(AppLocalizations.of(context), 404);
     }
   }
 
@@ -239,7 +255,7 @@ class CustomWebViewWidgetState extends State<CustomWebViewWidget> {
       if (mounted && timeOut) {
         dev.log("connection Time Out");
         final error = WebResourceErrorGroups.getWebViewError(
-            WebResourceErrorType.timeout);
+            AppLocalizations.of(context), WebResourceErrorType.timeout);
         setState(() {
           loading = false;
           timeOut = false;
@@ -264,7 +280,8 @@ class CustomWebViewWidgetState extends State<CustomWebViewWidget> {
 
   void _screenChange() {
     setState(() {
-      webViewError = WebResourceErrorGroups.getNoInternetWebViewError();
+      webViewError = WebResourceErrorGroups.getNoInternetWebViewError(
+          AppLocalizations.of(context));
     });
   }
 

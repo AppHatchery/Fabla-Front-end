@@ -9,7 +9,6 @@ import 'package:audio_diaries_flutter/theme/custom_typography.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../l10n/app_localizations.dart';
 
@@ -180,7 +179,7 @@ class _StudyIncentivesState extends State<StudyIncentives> {
                 alignment: WrapAlignment.spaceBetween,
                 children: [
                   Text(
-                    "Total Compensation",
+                    AppLocalizations.of(context).totalCompensation,
                     style: CustomTypography().headlineSmall(),
                   ),
                   Container(
@@ -414,16 +413,10 @@ class _StudyIncentiveState extends State<StudyIncentive> {
   }
 
   String bonusMessage() {
-    return Intl.message(Intl.plural(
+    return AppLocalizations.of(context).bonusMessage(
       entriesRequiredForBonus,
-      one:
-          '1 more entry to your ${formatMoney(widget.study.incentive.bonus, currency: currency)} bonus!',
-      other:
-          '$entriesRequiredForBonus more entries to your ${formatMoney(widget.study.incentive.bonus, currency: currency)} bonus!',
-      name: 'bonusMessage',
-      args: [entriesRequiredForBonus],
-      desc: 'Bonus message for the user',
-    ));
+      formatMoney(widget.study.incentive.bonus, currency: currency),
+    );
   }
 
   Widget previewTotal() {
@@ -681,7 +674,8 @@ class _StudyIncentiveState extends State<StudyIncentive> {
                       children: [
                         Expanded(
                             child: Text(
-                                AppLocalizations.of(context).bonusText(bonusEntriesRequired),
+                                AppLocalizations.of(context)
+                                    .bonusText(bonusEntriesRequired, totalEntriesRequired),
                                 style: CustomTypography().bodyMedium())),
                         Text(
                             formatMoney(widget.study.incentive.bonus,

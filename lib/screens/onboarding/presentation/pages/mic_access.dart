@@ -156,8 +156,10 @@ class _MicAccessPageState extends State<MicAccessPage>
                                 children: [
                                   Text(
                                     permission
-                                        ? AppLocalizations.of(context).testMicText
-                                        : AppLocalizations.of(context).micAccessText,
+                                        ? AppLocalizations.of(context)
+                                            .testMicText
+                                        : AppLocalizations.of(context)
+                                            .micAccessText,
                                     style: CustomTypography().headlineLarge(
                                         color: CustomColors.textWhite),
                                   ),
@@ -197,7 +199,9 @@ class _MicAccessPageState extends State<MicAccessPage>
                                                   ),
                                                   Flexible(
                                                     child: Text(
-                                                      AppLocalizations.of(context).enableMicPermission,
+                                                      AppLocalizations.of(
+                                                              context)
+                                                          .enableMicPermission,
                                                       style: CustomTypography()
                                                           .bodyLarge(
                                                               color: CustomColors
@@ -239,7 +243,9 @@ class _MicAccessPageState extends State<MicAccessPage>
                                                       onPressed:
                                                           openPermissionSettings,
                                                       child: Text(
-                                                          AppLocalizations.of(context).openSettings,
+                                                          AppLocalizations.of(
+                                                                  context)
+                                                              .openSettings,
                                                           style: CustomTypography()
                                                               .bodyLarge(
                                                                   color: CustomColors
@@ -291,7 +297,9 @@ class _MicAccessPageState extends State<MicAccessPage>
                 ),
                 CustomFlatButton(
                   onClick: () => navigateToNextPage(context),
-                  text: permission ? AppLocalizations.of(context).continueText : AppLocalizations.of(context).continueText,
+                  text: permission
+                      ? AppLocalizations.of(context).continueText
+                      : AppLocalizations.of(context).continueText,
                   color: CustomColors.fillWhite,
                   isDisabled: requested == true && permission == false,
                   textColor: CustomColors.productNormalActive,
@@ -336,10 +344,7 @@ class _MicAccessPageState extends State<MicAccessPage>
       final tempDir = await getTemporaryDirectory();
       final path = '${tempDir.path}/flutter_sound.m4a';
       await recorder.startRecorder(
-          toFile: path,
-          codec: Codec.aacMP4,
-          sampleRate: 44100,
-          bitRate: 48000);
+          toFile: path, codec: Codec.aacMP4, sampleRate: 44100, bitRate: 48000);
     } catch (_) {
       return;
     }

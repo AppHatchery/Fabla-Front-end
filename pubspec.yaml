@@ -34,7 +34,7 @@ dependencies:
   flutter_screenutil: ^5.9.3
 
   #Formating
-  intl: ^0.20.2
+  intl: ^0.20.3
 
   #firebase
   firebase_core: ^4.8.0
@@ -124,6 +124,8 @@ dependencies:
   device_info_plus: ^13.2.0
   flutter_foreground_task: ^11.0.3
   battery_plus: ^7.1.1
+  flutter_localizations:
+    sdk: flutter
 
 dev_dependencies:
   flutter_test:
@@ -163,6 +165,7 @@ flutter_native_splash:
 # The following section is specific to Flutter packages.
 flutter:
   uses-material-design: true
+  generate: true
   config:
     enable-swift-package-manager: false
 

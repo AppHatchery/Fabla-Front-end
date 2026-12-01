@@ -195,9 +195,10 @@ class _ParticipantDetailsPageState extends State<ParticipantDetailsPage>
                             ? bottomPadding + 34
                             : (isIos ? 34 + 34 : 34)),
                     child: CustomFlatButton(
-                        onClick: () =>
-                            {track(timer.stop(), "Finished"), saveName()},
-                        text: AppLocalizations.of(context).continueText,),
+                      onClick: () =>
+                          {track(timer.stop(), "Finished"), saveName()},
+                      text: AppLocalizations.of(context).continueText,
+                    ),
                   ),
                 ],
               ),

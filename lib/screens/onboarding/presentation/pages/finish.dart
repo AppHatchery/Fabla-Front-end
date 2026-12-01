@@ -116,17 +116,19 @@ class _FinishPageState extends State<FinishPage> with WidgetsBindingObserver {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          AppLocalizations.of(context).welcomeLetsGetStarted,
+                                          AppLocalizations.of(context)
+                                              .welcomeLetsGetStarted,
                                           style: CustomTypography()
                                               .headlineLarge(
-                                                  color:
-                                                      CustomColors.textWhite).copyWith(fontSize: 31),
+                                                  color: CustomColors.textWhite)
+                                              .copyWith(fontSize: 31),
                                         ),
                                         const SizedBox(
                                           height: 16,
                                         ),
                                         Text(
-                                          AppLocalizations.of(context).finishedText(Strings.confetti) ,
+                                          AppLocalizations.of(context)
+                                              .finishedText(Strings.confetti),
                                           style: CustomTypography().bodyLarge(
                                               color: CustomColors.textWhite),
                                         ),

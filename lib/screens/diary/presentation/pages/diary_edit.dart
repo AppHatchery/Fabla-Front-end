@@ -1,5 +1,6 @@
 import 'package:audio_diaries_flutter/core/utils/statuses.dart';
 import 'package:audio_diaries_flutter/core/utils/types.dart';
+import 'package:audio_diaries_flutter/l10n/app_localizations.dart';
 import 'package:audio_diaries_flutter/screens/diary/data/diary.dart';
 import 'package:audio_diaries_flutter/screens/diary/data/prompt.dart';
 import 'package:audio_diaries_flutter/screens/diary/domain/repository/diary_repository.dart';
@@ -72,7 +73,7 @@ class _EditDiaryPageState extends State<EditDiaryPage>
                 proceed ? Navigator.pop(context, true) : showSnackError(),
             icon: Icon(Icons.close_rounded)),
         centerTitle: true,
-        title: Text('Edit Response',
+        title: Text(AppLocalizations.of(context).editResponse,
             style: CustomTypography()
                 .headlineMedium(color: CustomColors.textNormalContent)),
       ),
@@ -182,7 +183,7 @@ class _EditDiaryPageState extends State<EditDiaryPage>
                       Container(
                           alignment: Alignment.topLeft,
                           child: Text(
-                            "Question ${widget.index}/${widget.diary.prompts.length}",
+                            "${AppLocalizations.of(context).question} ${widget.index}/${widget.diary.prompts.length}",
                             style: CustomTypography().custom(
                                 fontSize: 16, fontWeight: FontWeight.w400),
                           )),
@@ -231,7 +232,7 @@ class _EditDiaryPageState extends State<EditDiaryPage>
           child: CustomFlatButton(
             isDisabled: !proceed,
             onClick: () => back(),
-            text: "Back To Summary",
+            text: AppLocalizations.of(context).backToSummary,
           ),
         )
       ],

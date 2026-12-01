@@ -294,8 +294,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
     } else {
       setState(() {
         error = true;
-        message =
-            AppLocalizations.of(context).participantIDEmpty;
+        message = AppLocalizations.of(context).participantIDEmpty;
       });
       return;
     }

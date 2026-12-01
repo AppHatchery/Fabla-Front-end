@@ -112,7 +112,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get participantIDError =>
-      '  Hoppla! Wir haben diese ID leider nicht in unserer Teilnehmendenliste. Bitte überprüfe deine E-Mails und versuche es nochmal.';
+      'Hoppla! Wir haben diese ID leider nicht in unserer Teilnehmendenliste. Bitte überprüfe deine E-Mails und versuche es nochmal.';
 
   @override
   String get signingIn => 'Anmeldung läuft ...';
@@ -206,6 +206,14 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get onboardingError =>
+      'Oh je, da scheint etwas schiefgelaufen zu sein!';
+
+  @override
+  String get onboardingNoInternet =>
+      'Oh je, es sieht so aus, als wäre dein Internet langsam oder die Verbindung kurz unterbrochen!';
+
+  @override
   String get aBlueDotStudyPlanCalendar =>
       'Ein blauer Punkt im Kalender zeigt an, dass für diesen Tag mindestens ein Eintrag geplant ist.';
 
@@ -222,6 +230,12 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get today => 'Heute';
+
+  @override
+  String get yesterday => 'Gestern';
+
+  @override
   String get todaysGoal => 'Heutiges Ziel';
 
   @override
@@ -232,6 +246,31 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get todaysEntries => 'Tagebuch- oder Umfrageeinträge für heute';
+
+  @override
+  String get readyToStart => 'Bereit zum starten';
+
+  @override
+  String get onGoing => 'In Bearbeitung';
+
+  @override
+  String get submitted => 'Fragebogen eingereicht';
+
+  @override
+  String get awaitingSubmission => 'Hochladen steht noch aus';
+
+  @override
+  String get missed => 'Fragebogen verpasst';
+
+  @override
+  String get multipleSubmissionsAllowed => 'Mehrfache Einreichungen möglich';
+
+  @override
+  String get noResponsesRecordedYet => 'Alles bereit für den Start';
+
+  @override
+  String get noResponsesRecordedYetBody =>
+      'Bisher wurden noch keine Antworten erfasst. Sobald du teilnimmst, erscheinen deine Antworten hier';
 
   @override
   String get study => 'Studie';
@@ -249,6 +288,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get compensationDetails => 'Vergütungsdetails';
 
   @override
+  String get totalCompensation => ' Gesamtvergütung';
+
+  @override
   String get howAreIncentivesCalculated => 'Wie werden die Prämien berechnet?';
 
   @override
@@ -261,8 +303,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get total => 'Gesamtbetrag';
 
   @override
-  String bonusText(int entries) {
-    return 'Prämie bei Abschluss von $entries';
+  String bonusText(int required, int total) {
+    return 'Prämie bei Abschluss von $required/$total';
   }
 
   @override
@@ -403,8 +445,285 @@ class AppLocalizationsDe extends AppLocalizations {
       'Du bist dabei, die Studie manuell zu aktualisieren. Führe diese Aktion nur aus, wenn die Studienleitung dich ausdrücklich dazu aufgefordert hat.';
 
   @override
+  String get studyUpdateFailedPendingDiaries1 => 'Für heute hast du ';
+
+  @override
+  String get studyUpdateFailedPendingDiaries2 =>
+      'bereits Tagebucheinträge eingereicht oder es stehen noch Einträge aus';
+
+  @override
+  String get studyUpdateFailedPendingDiaries3 =>
+      '. Deshalb kannst du die Studie derzeit nicht aktualisieren. Bitte versuche es morgen früh erneut.';
+
+  @override
   String get takeMeBack => 'Zurück';
 
   @override
   String get proceed => 'Weiter';
+
+  @override
+  String get leaveStudyTitle =>
+      'Sicher, dass du diese Studie verlassen möchtest?';
+
+  @override
+  String get leaveStudyText1 =>
+      'Diese Aktion ist endgültig. Alle auf diesem Gerät gespeicherten Daten werden';
+
+  @override
+  String get leaveStudyText2 => ' dauerhaft gelöscht.';
+
+  @override
+  String get leaveStudyNote => 'Hinweis:';
+
+  @override
+  String get leaveStudyText3 => ' Du verlässt ';
+
+  @override
+  String get leaveStudyonly => 'lediglich ';
+
+  @override
+  String get leaveStudyText4 =>
+      'die Tagebuchkomponente. Um sich vollständig aus der Forschungsstudie zurückzuziehen und deine Daten löschen zu lassen, wende dich bitte an die Studienleitung.';
+
+  @override
+  String get question => 'Frage';
+
+  @override
+  String get responseSummary => 'Übersicht der Antworten';
+
+  @override
+  String get submitMyResponse => 'Meine Antwort absenden';
+
+  @override
+  String get editResponse => 'Antworten bearbeiten';
+
+  @override
+  String get backToSummary => 'Zurück zur Übersicht';
+
+  @override
+  String get typeMyAnswer => 'Meine Antwort eingeben';
+
+  @override
+  String get pleaseTypeYourAnswer => 'Bitte gib deine Antwort ein:';
+
+  @override
+  String get typeYourResponseHere => 'Gib deine Antwort hier ein.';
+
+  @override
+  String get oK => 'Okay';
+
+  @override
+  String get myAnswer => 'Meine Antwort';
+
+  @override
+  String get deleteYourResponse => 'Möchtest du deine Antwort löschen?';
+
+  @override
+  String get youWontBeAbleToUndoThisAction =>
+      'Das Löschen kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get deleteButton => 'Löschen';
+
+  @override
+  String get cancelButton => 'Abbrechen';
+
+  @override
+  String get recordMyResponse => 'Meine Antwort aufzeichnen';
+
+  @override
+  String get or => 'Oder';
+
+  @override
+  String get startRecording => 'Aufnahme starten';
+
+  @override
+  String get recording => 'Aufnahme läuft';
+
+  @override
+  String get resumeRecording => 'Aufnahme fortsetzen';
+
+  @override
+  String get saveRecording => 'Aufnahme speichern';
+
+  @override
+  String get takePicture => 'Kamera öffnen';
+
+  @override
+  String get addAnotherPicture => 'Bild hinzufügen';
+
+  @override
+  String get takeVideo => 'Video aufnehmen';
+
+  @override
+  String get timeLength => 'Zeitspanne';
+
+  @override
+  String get startTimer => 'Timer starten';
+
+  @override
+  String get timesUp => 'Die Zeit ist um!';
+
+  @override
+  String get stop => 'Stopp';
+
+  @override
+  String get save => 'Speichern';
+
+  @override
+  String get webViewButton => 'Tippe hier um zu starten.';
+
+  @override
+  String get clickNext => 'Bitte klicke auf “Fertig” um fortzufahren.';
+
+  @override
+  String get thankYou => 'Danke';
+
+  @override
+  String get completedSurvey => 'Hast du die Umfrage abgeschlossen?';
+
+  @override
+  String get webviewYesDone => 'Ja, ich bin fertig.';
+
+  @override
+  String get webviewNo => 'Nein, zurück zur Umfrage.';
+
+  @override
+  String get webviewFinish => 'Fertig';
+
+  @override
+  String get unableToCompleteWebview => 'Online-Umfrage konnte nicht';
+
+  @override
+  String get webSurvey => 'abgeschlossen werden.';
+
+  @override
+  String get youCanReachOutTo =>
+      'Du kannst dich an die Studienleitung wenden, um die Umfrage abzuschließen.';
+
+  @override
+  String get tryAgain => 'erneut versuchen';
+
+  @override
+  String get connectionIssue => 'Keine Verbindung';
+
+  @override
+  String get noInternetConnection => 'Keine Internetverbindung';
+
+  @override
+  String get connectionIssueText =>
+      'Es sieht so aus, als wäre deine Internetverbindung langsam oder unterbrochen. Bitte überprüfe deine Verbindung. Für diesen Eintrag benötigst du Internet.';
+
+  @override
+  String get noInternetConnectionText =>
+      'Zurzeit besteht keine Internetverbindung, daher kann die Umfrage nicht geladen werden. Du kannst die Verbindung wiederherstellen oder die Umfrage überspringen und fortfahren. Wenn du sie überspringst, kann sie später nicht mehr eingereicht werden. Deine übrigen Antworten gehen jedoch nicht verloren und werden gespeichert.';
+
+  @override
+  String get areYouOffline => 'Bist du gerade offline?';
+
+  @override
+  String get yesImOffline => 'Ja, ich bin offline.';
+
+  @override
+  String get skip => 'Überspringen';
+
+  @override
+  String get permissionIssue => 'Berechtigungsproblem';
+
+  @override
+  String get pageNotFound => 'Seite nicht gefunden';
+
+  @override
+  String get pleaseTryAgin => 'Bitte versuche es erneut';
+
+  @override
+  String get submissionError => 'Fehler beim Absenden';
+
+  @override
+  String get serverError => 'Serverfehler';
+
+  @override
+  String get inputError => 'Eingabefehler';
+
+  @override
+  String get permissionIssueText =>
+      'Du hast keine Berechtigung, auf diese Seite zuzugreifen. Wende dich an die Studienleitung oder überspringe diesen Schritt. Wenn du diesen Schritt überspringst, kannst du die Online-Umfrage später nicht mehr absenden, deine anderen Antworten werden jedoch gespeichert.';
+
+  @override
+  String get pageNotFoundText =>
+      'Diese Online Umfrage ist nicht verfügbar. Wende dich an die Studienleitung oder überspringe diesen Schritt. Wenn du diesen Schritt überspringst, kannst du die Online-Umfrage später nicht mehr absenden, deine anderen Antworten werden jedoch gespeichert.';
+
+  @override
+  String get pleaseTryAginText =>
+      'Die Anfrage dauert zu lange oder es gab zu viele Anfragen. Bitte versuche es in Kürze erneut oder überspringe diesen Schritt. Wenn du diesen Schritt überspringst, kannst du die Umfrage später nicht mehr absenden, deine anderen Antworten werden jedoch gespeichert.';
+
+  @override
+  String get submissionErrorText =>
+      'Wir konnten dein Formular nicht speichern. Versuche es erneut oder überspringe diesen Schritt. Wenn du diesen Schritt überspringst, kannst du das Formular später nicht mehr absenden, deine anderen Antworten werden jedoch gespeichert.';
+
+  @override
+  String get serverErrorText =>
+      'Auf unserer Seite ist ein Fehler aufgetreten. Versuche es später erneut oder überspringe diesen Schritt. Wenn du diesen Schritt überspringst, kannst du die Umfrage später nicht mehr absenden, deine anderen Antworten werden jedoch gespeichert.';
+
+  @override
+  String get inputErrorText =>
+      'Bei deiner Eingabe scheint etwas nicht zu stimmen. Bitte überprüfe deine Eingaben und versuche es erneut oder überspringe diesen Schritt. Wenn du diesen Schritt überspringst, kannst du die Online-Umfrage später nicht mehr absenden, deine anderen Antworten werden jedoch gespeichert.';
+
+  @override
+  String get noInternetText =>
+      'It looks like your internet might be slow or disconnected. Please check your connection. You need internet to start this entry.';
+
+  @override
+  String weeklyGoalSubmitPrompt(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Einträge',
+      one: 'Eintrag',
+    );
+    return 'Reiche diese Woche mindestens $count $_temp0 ein, um dein Ziel zu erreichen.';
+  }
+
+  @override
+  String get studyCalendarNoLogged =>
+      'Noch keine Tage erfasst. Achte auf die nächsten Benachichtigungen.';
+
+  @override
+  String studyCalendarActiveDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Großartig! $count Tage aktiv! Bleib dabei, jeder Tag bringt dich ein Stück weiter!',
+      one:
+          'Großartig! 1 Tag aktiv! Bleib dabei, jeder Tag bringt dich ein Stück weiter!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bonusMessage(int count, String bonus) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Noch $count Einträge bis zu deiner $bonus Prämie!',
+      one: 'Noch 1 Eintrag bis zu deiner $bonus Prämie!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get webviewSurveySaved => 'Antwort gespeichert';
+
+  @override
+  String webviewNotSkipped(String errorText) {
+    return 'Der Inhalt wurde übersprungen. Grund: $errorText.';
+  }
+
+  @override
+  String get edit => ' Bearbeiten';
+
+  @override
+  String get noInternetHome =>
+      'Du kannst beruhigt weitermachen. Deine Daten werden sicher auf dem Gerät gespeichert und können hochgeladen werden sobald du wieder online bist.';
 }

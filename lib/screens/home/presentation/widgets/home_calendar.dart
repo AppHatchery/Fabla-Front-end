@@ -198,15 +198,13 @@ class _StudyCalendarState extends State<StudyCalendar> {
   void determineAnimationWords() {
     final artboard = _riveController?.artboard;
     if (artboard == null) return;
+    final l10n = AppLocalizations.of(context);
+    final days = activeDates.length;
     artboard.setText(
         'Days',
-        Intl.plural(activeDates.length,
-            other:
-                "${activeDates.length} days active - You're doing GREAT! Keep working towards the goals",
-            one:
-                "1 day active - You're doing GOOD! Keep working towards the goals",
-            zero:
-                "No days logged yet - Make sure to look out for your upcoming diaries"));
+        days == 0
+            ? l10n.studyCalendarNoLogged
+            : l10n.studyCalendarActiveDays(days));
     artboard.setText('Cheer', "");
     artboard.setText('Encouragement', "");
   }
@@ -472,9 +470,9 @@ class _StudyCalendarState extends State<StudyCalendar> {
     ]);
   }
 
-  getMonthYear(DateTime day) {
-    final DateFormat formatter = DateFormat("MMMM yyyy");
-    return formatter.format(day);
+  String getMonthYear(DateTime day) {
+    final locale = Localizations.localeOf(context).toString();
+    return DateFormat.yMMMM(locale).format(day);
   }
 
   List<String> getDiariesForDay(DateTime day) {

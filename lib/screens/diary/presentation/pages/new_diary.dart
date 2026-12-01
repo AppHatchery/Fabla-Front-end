@@ -3,6 +3,7 @@ import 'package:audio_diaries_flutter/core/usecases/notifications.dart';
 import 'package:audio_diaries_flutter/core/usecases/page_timer.dart';
 import 'package:audio_diaries_flutter/core/utils/formatter.dart';
 import 'package:audio_diaries_flutter/core/utils/statuses.dart';
+import 'package:audio_diaries_flutter/l10n/app_localizations.dart';
 import 'package:audio_diaries_flutter/screens/diary/presentation/widgets/audio_quiestions_widget.dart';
 import 'package:audio_diaries_flutter/screens/diary/presentation/widgets/question_widgets.dart';
 import 'package:audio_diaries_flutter/services/pendo_service.dart';
@@ -286,7 +287,7 @@ class _NewDiaryPageState extends State<NewDiaryPage>
                                   ? false
                                   : !ableToContinue,
                           onClick: () => nextPage(),
-                          text: "Next",
+                          text: AppLocalizations.of(context).continueText
                         ),
                       ),
                     ],
@@ -666,7 +667,7 @@ class _QuestionPageState extends State<QuestionPage>
     } else if (prompt.responseType == ResponseType.radio) {
       questionTip = prompt.subtitle ?? "Please check 1 option:";
     } else if (prompt.responseType == ResponseType.text) {
-      questionTip = prompt.subtitle ?? "Please type your answer:";
+      questionTip = prompt.subtitle ?? AppLocalizations.of(context).pleaseTypeYourAnswer;
     } else if (prompt.responseType == ResponseType.webview) {
       questionTip =
           prompt.subtitle ?? "Tap ‘Finish’ when you’ve completed the survey";
@@ -711,7 +712,7 @@ class _QuestionPageState extends State<QuestionPage>
                           Container(
                               alignment: Alignment.topLeft,
                               child: Text(
-                                "Question ${widget.currentPage + 1}/${widget.diary.prompts.length}",
+                                "${AppLocalizations.of(context).question} ${widget.currentPage + 1}/${widget.diary.prompts.length}",
                                 style: CustomTypography().button(),
                               )),
                           const SizedBox(height: 15),
