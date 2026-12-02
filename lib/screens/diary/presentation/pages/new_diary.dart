@@ -1,4 +1,5 @@
 import 'package:audio_diaries_flutter/core/usecases/diary.dart';
+import 'package:audio_diaries_flutter/core/usecases/font_scaler_detector_and_adjuster.dart';
 import 'package:audio_diaries_flutter/core/usecases/notifications.dart';
 import 'package:audio_diaries_flutter/core/usecases/page_timer.dart';
 import 'package:audio_diaries_flutter/core/utils/formatter.dart';
@@ -6,6 +7,8 @@ import 'package:audio_diaries_flutter/core/utils/statuses.dart';
 import 'package:audio_diaries_flutter/screens/diary/presentation/cubit/session/diary_session_cubit.dart';
 import 'package:audio_diaries_flutter/screens/diary/presentation/widgets/audio_quiestions_widget.dart';
 import 'package:audio_diaries_flutter/screens/diary/presentation/widgets/question_widgets.dart';
+import 'package:audio_diaries_flutter/services/diary_progress_live_activity_service.dart';
+import 'package:audio_diaries_flutter/services/diary_progress_notification_service.dart';
 import 'package:audio_diaries_flutter/services/pendo_service.dart';
 import 'package:audio_diaries_flutter/services/preference_service.dart';
 import 'package:flutter/material.dart';
@@ -50,6 +53,54 @@ class _NewDiaryPageState extends State<NewDiaryPage>
   // Functions to run before moving to the next page
   List<Function> preFunctions = [];
   final List<GlobalKey<_QuestionPageState>> _questionPageKeys = [];
+  // The prompts conditional logic currently shows; currentPage indexes this.
+  List<PromptModel> _visiblePrompts = [];
+  // The diary's progress away from the app: an Android notification, and
+  // an iOS Live Activity. Each is a no-op on the other platform.
+  late final DiaryProgressNotificationService _progressNotification =
+      DiaryProgressNotificationService(
+          onAnswerNext: _answerNextFromNotification);
+  late final DiaryProgressLiveActivityService _liveActivity =
+      DiaryProgressLiveActivityService(
+          questionCount: widget.diary.prompts.length,
+          closesAt: widget.diary.due.isAfter(DateTime.now())
+              ? widget.diary.due
+              : null);
+
+  bool get _appInForeground =>
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+
+  PromptModel? get _currentPrompt =>
+      currentPage < _visiblePrompts.length ? _visiblePrompts[currentPage] : null;
+
+  /// The open question's place in the whole diary, matching the progress bar
+  /// and the "Question X/Y" label.
+  int get _questionNumber {
+    final prompt = _currentPrompt;
+    if (prompt == null) return currentPage + 1;
+    return widget.diary.prompts.indexWhere((p) => p.id == prompt.id) + 1;
+  }
+
+  bool get _isCurrentPageLast => currentPage >= _visiblePrompts.length - 1;
+
+  /// Whether the open question counts as answered, for "Next question
+  /// waiting". ableToContinue also unlocks optional questions and
+  /// instructions straight away, so only a required, answered one counts.
+  bool get _currentAnswered {
+    final prompt = _currentPrompt;
+    return prompt != null &&
+        ableToContinue &&
+        prompt.required &&
+        prompt.responseType != ResponseType.instruction;
+  }
+
+  /// Puts the open question on the Lock Screen and Dynamic Island, or the
+  /// next one once this one is answered ("Next question waiting").
+  void _syncLiveActivity() {
+    if (!_unfinished || _currentPrompt == null) return;
+    _liveActivity.show(_questionNumber,
+        waiting: _currentAnswered && !_isCurrentPageLast);
+  }
 
   //get page => currentPage = widget.diary.prompts.length;
 
@@ -61,6 +112,7 @@ class _NewDiaryPageState extends State<NewDiaryPage>
       final page = controller.page?.round();
       if (page != null && page != currentPage && mounted) {
         setState(() => currentPage = page);
+        _syncLiveActivity();
       }
     });
     sessionCubit = BlocProvider.of<DiarySessionCubit>(context);
@@ -80,13 +132,70 @@ class _NewDiaryPageState extends State<NewDiaryPage>
     if (state == AppLifecycleState.paused) {
       trackExit("Paused");
       track(timer.stop(), "Paused");
+      _showProgressNotification();
     } else if (state == AppLifecycleState.resumed) {
       timer.start();
+      _progressNotification.hide();
     }
+  }
+
+  /// Leaves a notification for a diary the participant walked away from:
+  /// "Next question waiting" once the current question is answered, else
+  /// "Diary in progress". Not while a recording or timer sheet is on top:
+  /// those post their own notification. Nor for a finished diary, or one with
+  /// the summary page showing.
+  void _showProgressNotification() {
+    if (!mounted) return;
+    final onScreen = ModalRoute.of(context)?.isCurrent ?? false;
+    if (!_unfinished || !onScreen || _currentPrompt == null) return;
+
+    _progressNotification.show(
+      questionNumber: _questionNumber,
+      questionCount: widget.diary.prompts.length,
+      currentAnswered: _currentAnswered,
+      closesAt: widget.diary.due,
+    );
+    _scheduleClosingReminder();
+  }
+
+  bool get _unfinished =>
+      widget.diary.status == DiaryStatus.idle ||
+      widget.diary.status == DiaryStatus.ongoing;
+
+  /// Arms "Diary closes soon" with where the participant is now. Called each
+  /// time they leave the diary, so the reminder carries their latest place.
+  void _scheduleClosingReminder() {
+    if (!_unfinished) return;
+    _progressNotification.scheduleClosingReminder(
+      diaryId: widget.diary.id,
+      closesAt: widget.diary.due,
+      questionNumber: _questionNumber,
+      questionCount: widget.diary.prompts.length,
+      currentAnswered: _currentAnswered,
+    );
+  }
+
+  /// An answer saved with the app away, e.g. Save on the recording
+  /// notification. Deferred a turn so the closing sheet is off the stack and
+  /// this page counts as on screen.
+  void _onAnswerSavedInBackground() {
+    if (_appInForeground) return;
+    Future<void>.delayed(Duration.zero, _showProgressNotification);
+  }
+
+  /// Answer on "Next question waiting": the app is reopening on the answered
+  /// question, so move on to the one the notification named.
+  void _answerNextFromNotification() {
+    if (!mounted || !ableToContinue || _isCurrentPageLast) return;
+    nextPage(_visiblePrompts);
   }
 
   @override
   void dispose() {
+    _liveActivity.end();
+    // Leaving an unfinished diary: the reminder keeps its place for later.
+    _scheduleClosingReminder();
+    _progressNotification.dispose();
     controller.dispose();
     timer.dispose();
     WidgetsBinding.instance.removeObserver(this);
@@ -106,9 +215,11 @@ class _NewDiaryPageState extends State<NewDiaryPage>
           widget.diary.status == DiaryStatus.missed) {
         Navigator.pop(context);
       } else {
-        DiaryRepository()
-            .updateDiary(widget.diary..status = DiaryStatus.complete);
+        widget.diary.status = DiaryStatus.complete;
+        _progressNotification.cancelClosingReminder(widget.diary.id);
+        DiaryRepository().updateDiary(widget.diary);
         diaryEnd(diaryID: widget.diary.id.toString());
+        _liveActivity.end();
         track(timer.stop(), "Finished");
         Navigator.push(
             context,
@@ -173,6 +284,8 @@ class _NewDiaryPageState extends State<NewDiaryPage>
               });
             }
             _lastVisibleCount = state.visiblePrompts.length;
+            _visiblePrompts = state.visiblePrompts;
+            _syncLiveActivity();
           }
         },
       ),
@@ -187,6 +300,7 @@ class _NewDiaryPageState extends State<NewDiaryPage>
 
   Widget _buildDiary(DiarySessionReady state) {
     final visiblePrompts = state.visiblePrompts;
+    _visiblePrompts = visiblePrompts;
     final isLastPage = currentPage == visiblePrompts.length - 1;
 
     return Scaffold(
@@ -233,7 +347,7 @@ class _NewDiaryPageState extends State<NewDiaryPage>
                   );
                 },
                 icon: const Icon(CustomIcons.close),
-                iconSize: 15.0,
+                iconSize: getAdaptiveTextScaler(context).scale(15.0),
               ),
               Expanded(
                 child: CustomBarIndicator(
@@ -262,6 +376,7 @@ class _NewDiaryPageState extends State<NewDiaryPage>
                     currentPage = idx;
                     ableToContinue = false;
                   });
+                  _syncLiveActivity();
                   WidgetsBinding.instance.addPostFrameCallback((_) {
                     if (mounted) {
                       _scrollToTopOfCurrentQuestion();
@@ -278,7 +393,10 @@ class _NewDiaryPageState extends State<NewDiaryPage>
                     prompt: entry.value,
                     scaffoldKey: scaffoldKey,
                     answerAdded: (value) {
-                      if (mounted) setState(() => ableToContinue = value);
+                      if (!mounted) return;
+                      setState(() => ableToContinue = value);
+                      _syncLiveActivity();
+                      if (value) _onAnswerSavedInBackground();
                     },
                     previousPage: previousPage,
                     nextPage: () => nextPage(visiblePrompts),
@@ -577,6 +695,11 @@ class _QuestionPageState extends State<QuestionPage>
         time: prompt.option?.timerLength ?? const Duration(seconds: 30),
         userInteraction: prompt.option?.userInteraction ?? false,
         playbackControls: prompt.option?.playbackControl ?? false,
+        // This page's own place, not the pager's current page: the pager
+        // builds the next page while the previous one is still showing.
+        questionNumber:
+            widget.diary.prompts.indexWhere((p) => p.id == prompt.id) + 1,
+        questionCount: widget.diary.prompts.length,
         respond: (answer) {
           final completed = completedTimes ?? [];
           completed.add(answer);
@@ -660,7 +783,7 @@ class _QuestionPageState extends State<QuestionPage>
                         children: [
                           Container(
                               alignment: Alignment.topLeft,
-                              child: Text(
+                              child: WordSafeText(
                                 "Question ${widget.diary.prompts.indexWhere((p) => p.id == widget.prompt.id) + 1}/${widget.diary.prompts.length}",
                                 style: CustomTypography().button(),
                               )),
@@ -676,6 +799,7 @@ class _QuestionPageState extends State<QuestionPage>
                         children: [
                           Expanded(
                             child: Text(
+                              textScaler: getAdaptiveTextScaler(context),
                               prompt.question.toString(),
                               style: CustomTypography().titleLarge(),
                             ),
@@ -685,7 +809,9 @@ class _QuestionPageState extends State<QuestionPage>
                       Row(
                         children: [
                           Expanded(
-                            child: Text(questionTip,
+                            child: Text(
+                                textScaler: getAdaptiveTextScaler(context),
+                                questionTip,
                                 style: CustomTypography().bodyLarge(
                                     color: CustomColors.textNormalContent,
                                     weight: FontWeight.w400)),
@@ -779,6 +905,9 @@ class _QuestionPageState extends State<QuestionPage>
                     subtitle: prompt.subtitle,
                     hint: hint,
                     limit: prompt.option?.maxLength,
+                    questionNumber:
+                        widget.diary.prompts.indexWhere((p) => p.id == prompt.id) + 1,
+                    questionCount: widget.diary.prompts.length,
                     suggested: prompt.option?.suggestedLength,
                     onSave: (value) =>
                         save(prompt, value.toString(), "audio", null),

@@ -13,6 +13,8 @@ import 'package:audio_diaries_flutter/theme/dialogs/bottom_modals.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/usecases/font_scaler_detector_and_adjuster.dart';
+
 class EditDiaryPage extends StatefulWidget {
   final DiaryModel diary;
   final PromptModel prompt;
@@ -69,8 +71,8 @@ class _EditDiaryPageState extends State<EditDiaryPage>
         backgroundColor: CustomColors.fillNormal,
         leading: IconButton(
             onPressed: () =>
-                proceed ? Navigator.pop(context) : showSnackError(),
-            icon: Icon(Icons.close_rounded)),
+                proceed ? Navigator.pop(context, true) : showSnackError(),
+            icon: FittedBox(child: Icon(Icons.close_rounded, applyTextScaling: true,))),
         centerTitle: true,
         title: Text('Edit Response',
             style: CustomTypography()
@@ -182,6 +184,7 @@ class _EditDiaryPageState extends State<EditDiaryPage>
                       Container(
                           alignment: Alignment.topLeft,
                           child: Text(
+                            textScaler: getAdaptiveTextScaler(context),
                             "Question ${widget.index}/${widget.diary.prompts.length}",
                             style: CustomTypography().custom(
                                 fontSize: 16, fontWeight: FontWeight.w400),
@@ -317,6 +320,9 @@ class _EditDiaryPageState extends State<EditDiaryPage>
           time: prompt.option?.timerLength ?? Duration(seconds: 30),
           userInteraction: prompt.option?.userInteraction ?? false,
           playbackControls: prompt.option?.playbackControl ?? false,
+          questionNumber:
+              widget.diary.prompts.indexWhere((p) => p.id == prompt.id) + 1,
+          questionCount: widget.diary.prompts.length,
           respond: (answer) {
             final completed = completedTimes ?? [];
             completed.add(answer);
@@ -373,6 +379,9 @@ class _EditDiaryPageState extends State<EditDiaryPage>
                     subtitle: prompt.subtitle,
                     hint: hint,
                     limit: prompt.option?.maxLength,
+                    questionNumber:
+                        widget.diary.prompts.indexWhere((p) => p.id == prompt.id) + 1,
+                    questionCount: widget.diary.prompts.length,
                     suggested: prompt.option?.suggestedLength,
                     onSave: (value) {
                       save(prompt, value.toString(), "audio", null);
