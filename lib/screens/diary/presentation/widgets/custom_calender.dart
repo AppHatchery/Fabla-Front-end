@@ -187,9 +187,13 @@ class _CustomCalenderState extends State<CustomCalender> {
                 final color =
                     selectedDate == day ? CustomColors.productNormal : null;
 
+                final isPast = day.isBefore(today);
+
                 final textColor = selectedDate == day
                     ? CustomColors.textWhite
-                    : CustomColors.textTertiaryContent;
+                    : isPast
+                        ? CustomColors.textTertiaryContent
+                        : CustomColors.textNormalContent;
                 return CalendarDayCircle(
                   label: day.day.toString(),
                   style: CustomTypography().bodyMedium(color: textColor),
