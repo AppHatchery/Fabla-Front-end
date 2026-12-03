@@ -55,6 +55,8 @@ class _NewDiaryPageState extends State<NewDiaryPage>
   final List<GlobalKey<_QuestionPageState>> _questionPageKeys = [];
   // The prompts conditional logic currently shows; currentPage indexes this.
   List<PromptModel> _visiblePrompts = [];
+  // Whether the diary has been opened on its resume page yet.
+  bool _resumed = false;
   // The diary's progress away from the app: an Android notification, and
   // an iOS Live Activity. Each is a no-op on the other platform.
   late final DiaryProgressNotificationService _progressNotification =
@@ -82,6 +84,44 @@ class _NewDiaryPageState extends State<NewDiaryPage>
   }
 
   bool get _isCurrentPageLast => currentPage >= _visiblePrompts.length - 1;
+
+  /// Where to open the diary: the question in [NewDiaryPage.index] (the last
+  /// answered one, as a place in the whole diary), or the last question of a
+  /// completed diary. Mapped onto the visible prompts; when skip logic hides
+  /// that question, the nearest visible one before it.
+  int? _resumePage(List<PromptModel> visible) {
+    final prompts = widget.diary.prompts;
+    if (visible.isEmpty || prompts.isEmpty) return null;
+    final int target;
+    if (widget.index != null) {
+      target = widget.index!.clamp(0, prompts.length - 1);
+    } else if (widget.diary.status == DiaryStatus.complete) {
+      target = prompts.length - 1;
+    } else {
+      return null;
+    }
+    final visibleIds = {for (final p in visible) p.id};
+    for (var i = target; i >= 0; i--) {
+      if (visibleIds.contains(prompts[i].id)) {
+        return visible.indexWhere((p) => p.id == prompts[i].id);
+      }
+    }
+    return 0;
+  }
+
+  /// Opens the diary on its resume page once, after the PageView exists.
+  void _resumeOnce(List<PromptModel> visible) {
+    if (_resumed) return;
+    _resumed = true;
+    final page = _resumePage(visible);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (page != null && page != currentPage && controller.hasClients) {
+        controller.jumpToPage(page);
+      }
+      _syncLiveActivity();
+    });
+  }
 
   /// Whether the open question counts as answered, for "Next question
   /// waiting". ableToContinue also unlocks optional questions and
@@ -301,6 +341,7 @@ class _NewDiaryPageState extends State<NewDiaryPage>
   Widget _buildDiary(DiarySessionReady state) {
     final visiblePrompts = state.visiblePrompts;
     _visiblePrompts = visiblePrompts;
+    _resumeOnce(visiblePrompts);
     final isLastPage = currentPage == visiblePrompts.length - 1;
 
     return Scaffold(
