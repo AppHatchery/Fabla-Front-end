@@ -1,3 +1,5 @@
+import 'package:audio_diaries_flutter/l10n/app_localizations.dart';
+import 'package:audio_diaries_flutter/l10n/app_localizations_de.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/utils/participant_experiment_details.dart';
 import '../../../../main.dart';
@@ -37,7 +39,7 @@ class _SubmitErrorPageState extends State<SubmitErrorPage> {
                             height: 24,
                           ),
                           Text(
-                            "Oops! Something went wrong.",
+                            AppLocalizations.of(context).submitErrorTitle,
                             style: CustomTypography().headlineMedium(
                                 color: CustomColors.textSecondaryContent),
                           ),
@@ -45,7 +47,7 @@ class _SubmitErrorPageState extends State<SubmitErrorPage> {
                             height: 12,
                           ),
                           Text(
-                            "Don't worry! We're here to help. Please reach out for assistance at",
+                            AppLocalizations.of(context).submitErrorText,
                             style: CustomTypography().bodyLarge(
                               color: CustomColors.textSecondaryContent,
                             ),
@@ -80,7 +82,7 @@ class _SubmitErrorPageState extends State<SubmitErrorPage> {
                                   settings: RouteSettings(name: "/Hub")),
                               (route) => false);
                         },
-                        text: "Return Home",
+                        text: AppLocalizations.of(context).returnHome,
                         color: CustomColors.productNormal,
                         textColor: CustomColors.textWhite,
                       ),

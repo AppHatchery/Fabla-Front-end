@@ -1190,18 +1190,14 @@ class PendingSubmissionCard extends StatelessWidget {
           "You have 1 pending diary submission. Would you like to upload it now?",
     );
 
-    final retryText = Intl.plural(
-      submissions.length,
-      other:
-          "${submissions.length} diary submissions could not be uploaded and are still pending",
-      one: "1 diary submission could not be uploaded and is still pending",
-    );
+    final retryText =
+        AppLocalizations.of(context).uploadFailedBody(submissions.length);
     final buttonText = Intl.plural(
       submissions.length,
       other: "Upload All Now",
       one: "Upload Now",
     );
-    final retryButtonText = 'Retry Upload';
+    final retryButtonText = AppLocalizations.of(context).retryUpload;
 
     final color =
         retry ? CustomColors.warningNormal : CustomColors.productNormalActive;
@@ -1237,7 +1233,7 @@ class PendingSubmissionCard extends StatelessWidget {
                     spacing: 8,
                     children: [
                       Text(
-                        retry ? 'Upload Failed' : "You're Back Online",
+                        retry ? AppLocalizations.of(context).uploadFailed : "You're Back Online",
                         style:
                             CustomTypography().titleSmallCustom(color: color),
                       ),
@@ -1327,7 +1323,7 @@ class FailedSubmissionCard extends StatelessWidget {
                     spacing: 8,
                     children: [
                       Text(
-                        'Diary Saved for Submission',
+                        AppLocalizations.of(context).failedSubmissionCardTitle,
                         style: CustomTypography().titleSmallCustom(
                             color: CustomColors.productNormalActive),
                       ),
@@ -1339,7 +1335,7 @@ class FailedSubmissionCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(4)),
                         ),
                         child: Text(
-                          'Your entry is saved on your phone. You can submit it once you get back online.',
+                          AppLocalizations.of(context).failedSubmissionCardText,
                           style: CustomTypography().bodyLarge(
                               color: CustomColors.productNormalActive),
                         ),

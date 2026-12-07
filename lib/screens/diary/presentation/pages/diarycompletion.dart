@@ -1,3 +1,4 @@
+import 'package:audio_diaries_flutter/l10n/app_localizations.dart';
 import 'package:audio_diaries_flutter/main.dart';
 import 'package:audio_diaries_flutter/screens/diary/presentation/widgets/ghost_widget.dart';
 import 'package:audio_diaries_flutter/theme/components/cards.dart'
@@ -99,7 +100,7 @@ class _DiaryCompletionPageState extends State<DiaryCompletionPage>
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   Text(
-                                    "Thanks for your response!",
+                                    AppLocalizations.of(context).thanksForYourResponse,
                                     style: CustomTypography().headlineMedium(),
                                     textAlign: TextAlign.center,
                                   ),
@@ -107,7 +108,7 @@ class _DiaryCompletionPageState extends State<DiaryCompletionPage>
                                     height: 24,
                                   ),
                                   Text(
-                                    "Your input is incredibly valuable for our study's progress. We can't wait to hear from you again soon!",
+                                    AppLocalizations.of(context).thanksForYourResponseText,
                                     style: CustomTypography().bodyLarge(),
                                     textAlign: TextAlign.center,
                                   ),
@@ -140,7 +141,7 @@ class _DiaryCompletionPageState extends State<DiaryCompletionPage>
                             settings: RouteSettings(name: "/Hub")),
                         (route) => false);
                   },
-                  text: "Return Home",
+                  text: AppLocalizations.of(context).returnHome,
                   color: CustomColors.productNormal,
                   textColor: CustomColors.textWhite,
                 ),

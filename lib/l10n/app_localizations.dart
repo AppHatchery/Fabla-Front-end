@@ -1351,6 +1351,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can continue logging your diary. Your data will be saved securely on this device, and you’ll need to upload it once you’re back online.'**
   String get noInternetHome;
+
+  /// No description provided for @retryUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry Upload'**
+  String get retryUpload;
+
+  /// No description provided for @uploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Failed'**
+  String get uploadFailed;
+
+  /// No description provided for @uploadFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed'**
+  String get uploadFailedTitle;
+
+  /// No description provided for @uploadFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 diary submission could not be uploaded and is still pending} other{{count} diary submissions could not be uploaded and are still pending}}'**
+  String uploadFailedBody(int count);
+
+  /// No description provided for @returnHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Return Home'**
+  String get returnHome;
+
+  /// No description provided for @thanksForYourResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for your response!'**
+  String get thanksForYourResponse;
+
+  /// No description provided for @thanksForYourResponseText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your input is incredibly valuable for our study\'s progress. We can\'t wait to hear from you again soon!'**
+  String get thanksForYourResponseText;
+
+  /// No description provided for @entriesToBeUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries to be uploaded'**
+  String get entriesToBeUploaded;
+
+  /// No description provided for @uploadInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading in Progress'**
+  String get uploadInProgress;
+
+  /// No description provided for @uploadInProgressText.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait until all your submissions are uploaded.'**
+  String get uploadInProgressText;
+
+  /// No description provided for @failedSubmissionCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Diary Saved for Submission'**
+  String get failedSubmissionCardTitle;
+
+  /// No description provided for @failedSubmissionCardText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your entry is saved on your phone. You can submit it once you get back online.'**
+  String get failedSubmissionCardText;
+
+  /// No description provided for @submitErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Oops! Something went wrong.'**
+  String get submitErrorTitle;
+
+  /// No description provided for @submitErrorText.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t worry! We\'re here to help. Please reach out for assistance at'**
+  String get submitErrorText;
 }
 
 class _AppLocalizationsDelegate

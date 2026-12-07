@@ -231,5 +231,26 @@
   "webviewSurveySaved" : "Antwort gespeichert",
   "webviewNotSkipped": "Der Inhalt wurde übersprungen. Grund: {errorText}.",
   "edit": " Bearbeiten",
-  "noInternetHome": "Du kannst beruhigt weitermachen. Deine Daten werden sicher auf dem Gerät gespeichert und können hochgeladen werden sobald du wieder online bist."
+  "noInternetHome": "Du kannst beruhigt weitermachen. Deine Daten werden sicher auf dem Gerät gespeichert und können hochgeladen werden sobald du wieder online bist.",
+  "retryUpload": "Hochladen wiederholen",
+  "uploadFailed": "Hochladen fehlgeschlagen",
+  "uploadFailedTitle": "Hochladen fehlgeschlagen",
+  "uploadFailedBody": "{count, plural, one{1 Eintrag konnte nicht hochgeladen werden und ist noch offen.} other{{count} Einträge konnten nicht hochgeladen werden und sind noch offen.}}",
+  "@uploadFailedBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "returnHome": "Zurück zur Startseite",
+  "thanksForYourResponse": "Vielen Dank für deinen Eintrag.",
+  "thanksForYourResponseText": "Dein Beitrag ist für unsere Studie von großer Bedeutung. Wir freuen uns auf deinen nächsten Eintrag.",
+  "entriesToBeUploaded": "Noch nicht hochgeladene Einträge",
+  "uploadInProgress": "Wird hochgeladen",
+  "uploadInProgressText": "Bitte warte kurz bis deine Einträge hochgeladen sind.",
+  "failedSubmissionCardTitle" : "Eintrag zur Übermittlung gespeichert.",
+  "failedSubmissionCardText": "Dein Eintrag wurde lokal gespeichert. Du kannst ihn hochladen sobald du wieder online bist.",
+  "submitErrorTitle": "Hoppla! Da ist etwas schief gelaufen.",
+  "submitErrorText": "Keine Sorge! Wir helfen dir gerne weiter. Bitte wende dich an"
 }

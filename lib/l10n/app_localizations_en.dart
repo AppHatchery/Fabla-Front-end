@@ -716,4 +716,59 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noInternetHome =>
       'You can continue logging your diary. Your data will be saved securely on this device, and you’ll need to upload it once you’re back online.';
+
+  @override
+  String get retryUpload => 'Retry Upload';
+
+  @override
+  String get uploadFailed => 'Upload Failed';
+
+  @override
+  String get uploadFailedTitle => 'Upload failed';
+
+  @override
+  String uploadFailedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count diary submissions could not be uploaded and are still pending',
+      one: '1 diary submission could not be uploaded and is still pending',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get returnHome => 'Return Home';
+
+  @override
+  String get thanksForYourResponse => 'Thanks for your response!';
+
+  @override
+  String get thanksForYourResponseText =>
+      'Your input is incredibly valuable for our study\'s progress. We can\'t wait to hear from you again soon!';
+
+  @override
+  String get entriesToBeUploaded => 'Entries to be uploaded';
+
+  @override
+  String get uploadInProgress => 'Uploading in Progress';
+
+  @override
+  String get uploadInProgressText =>
+      'Please wait until all your submissions are uploaded.';
+
+  @override
+  String get failedSubmissionCardTitle => 'Diary Saved for Submission';
+
+  @override
+  String get failedSubmissionCardText =>
+      'Your entry is saved on your phone. You can submit it once you get back online.';
+
+  @override
+  String get submitErrorTitle => 'Oops! Something went wrong.';
+
+  @override
+  String get submitErrorText =>
+      'Don\'t worry! We\'re here to help. Please reach out for assistance at';
 }

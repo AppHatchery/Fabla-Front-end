@@ -726,4 +726,60 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get noInternetHome =>
       'Du kannst beruhigt weitermachen. Deine Daten werden sicher auf dem Gerät gespeichert und können hochgeladen werden sobald du wieder online bist.';
+
+  @override
+  String get retryUpload => 'Hochladen wiederholen';
+
+  @override
+  String get uploadFailed => 'Hochladen fehlgeschlagen';
+
+  @override
+  String get uploadFailedTitle => 'Hochladen fehlgeschlagen';
+
+  @override
+  String uploadFailedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Einträge konnten nicht hochgeladen werden und sind noch offen.',
+      one: '1 Eintrag konnte nicht hochgeladen werden und ist noch offen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get returnHome => 'Zurück zur Startseite';
+
+  @override
+  String get thanksForYourResponse => 'Vielen Dank für deinen Eintrag.';
+
+  @override
+  String get thanksForYourResponseText =>
+      'Dein Beitrag ist für unsere Studie von großer Bedeutung. Wir freuen uns auf deinen nächsten Eintrag.';
+
+  @override
+  String get entriesToBeUploaded => 'Noch nicht hochgeladene Einträge';
+
+  @override
+  String get uploadInProgress => 'Wird hochgeladen';
+
+  @override
+  String get uploadInProgressText =>
+      'Bitte warte kurz bis deine Einträge hochgeladen sind.';
+
+  @override
+  String get failedSubmissionCardTitle =>
+      'Eintrag zur Übermittlung gespeichert.';
+
+  @override
+  String get failedSubmissionCardText =>
+      'Dein Eintrag wurde lokal gespeichert. Du kannst ihn hochladen sobald du wieder online bist.';
+
+  @override
+  String get submitErrorTitle => 'Hoppla! Da ist etwas schief gelaufen.';
+
+  @override
+  String get submitErrorText =>
+      'Keine Sorge! Wir helfen dir gerne weiter. Bitte wende dich an';
 }

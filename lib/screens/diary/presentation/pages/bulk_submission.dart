@@ -1,4 +1,5 @@
 import 'package:audio_diaries_flutter/core/utils/statuses.dart';
+import 'package:audio_diaries_flutter/l10n/app_localizations.dart';
 import 'package:audio_diaries_flutter/main.dart';
 import 'package:audio_diaries_flutter/screens/diary/data/bulk_submission.dart';
 import 'package:audio_diaries_flutter/screens/diary/presentation/cubit/bulk_submission/bulk_submission_cubit.dart';
@@ -13,7 +14,6 @@ import 'package:audio_diaries_flutter/theme/custom_typography.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
 class BulkSubmissionPage extends StatefulWidget {
   final List<DiarySubmission> submissions;
@@ -50,7 +50,7 @@ class _BulkSubmissionPageState extends State<BulkSubmissionPage> {
           backgroundColor: CustomColors.fillNormal,
           scrolledUnderElevation: 0.0,
           title: Text(
-            "Entries to be uploaded",
+            AppLocalizations.of(context).entriesToBeUploaded,
             style: CustomTypography()
                 .headlineMedium(color: CustomColors.textNormalContent),
           ),
@@ -115,7 +115,7 @@ class _BulkSubmissionPageState extends State<BulkSubmissionPage> {
                           settings: RouteSettings(name: "/Hub")),
                       (route) => false);
                 },
-                text: "Return Home",
+                text: AppLocalizations.of(context).returnHome,
                 color: CustomColors.productNormal,
                 textColor: CustomColors.textWhite,
               ),
@@ -158,15 +158,10 @@ class _BulkSubmissionPageState extends State<BulkSubmissionPage> {
   Widget banner(List<DiarySubmission> items) {
     final width = MediaQuery.of(context).size.width;
 
-    final text = 'Please wait until all your submissions are uploaded.';
+    final text = AppLocalizations.of(context).uploadInProgressText;
 
-    final retryText = Intl.plural(
-      failed,
-      other:
-          "$failed diary submissions could not be uploaded and are still pending",
-      one: "1 diary submission could not be uploaded and is still pending",
-    );
-    final buttonText = 'Retry Upload';
+    final retryText = AppLocalizations.of(context).uploadFailedBody(failed);
+    final buttonText = AppLocalizations.of(context).retryUpload;
 
     final color =
         retry ? CustomColors.warningNormal : CustomColors.productNormalActive;
@@ -208,7 +203,7 @@ class _BulkSubmissionPageState extends State<BulkSubmissionPage> {
                     spacing: 8,
                     children: [
                       Text(
-                        retry ? 'Upload Failed' : "Uploading in Progress",
+                        retry ? AppLocalizations.of(context).uploadFailed : AppLocalizations.of(context).uploadInProgressText,
                         style:
                             CustomTypography().titleSmallCustom(color: color),
                       ),

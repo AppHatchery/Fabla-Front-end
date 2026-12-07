@@ -448,5 +448,26 @@
   },
 
   "edit": " Edit",
-   "noInternetHome":"You can continue logging your diary. Your data will be saved securely on this device, and you’ll need to upload it once you’re back online."
+   "noInternetHome":"You can continue logging your diary. Your data will be saved securely on this device, and you’ll need to upload it once you’re back online.",
+   "retryUpload": "Retry Upload",
+   "uploadFailed": "Upload Failed",
+   "uploadFailedTitle": "Upload failed",
+   "uploadFailedBody": "{count, plural, one{1 diary submission could not be uploaded and is still pending} other{{count} diary submissions could not be uploaded and are still pending}}",
+   "@uploadFailedBody": {
+     "placeholders": {
+       "count": {
+         "type": "int"
+       }
+     }
+   },
+   "returnHome": "Return Home",
+   "thanksForYourResponse": "Thanks for your response!",
+   "thanksForYourResponseText": "Your input is incredibly valuable for our study's progress. We can't wait to hear from you again soon!",
+   "entriesToBeUploaded": "Entries to be uploaded",
+   "uploadInProgress": "Uploading in Progress",
+   "uploadInProgressText": "Please wait until all your submissions are uploaded.",
+   "failedSubmissionCardTitle" : "Diary Saved for Submission",
+   "failedSubmissionCardText": "Your entry is saved on your phone. You can submit it once you get back online.",
+   "submitErrorTitle": "Oops! Something went wrong.",
+   "submitErrorText": "Don't worry! We're here to help. Please reach out for assistance at"
 }
