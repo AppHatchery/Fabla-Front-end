@@ -958,6 +958,25 @@ class _WebViewResponseCardState extends State<WebViewResponseCard> {
   }
 }
 
+/// Device volume the end-of-timer alarm sets while it rings (#1116).
+/// The alarm package restores the participant's volume afterwards.
+const double _chimeDeviceVolume = 0.5;
+
+/// The alarm chime fades in from [_chimeMinVolume] to full volume (of
+/// [_chimeDeviceVolume]) over [_chimeFadeDuration]. bowl.wav is a struck bowl
+/// that is loudest at the strike and decays (about -4 dB at 1 s, -33 dB at
+/// 10 s), so the fade must be short or the strike is lost.
+const double _chimeMinVolume = 0.05;
+const Duration _chimeFadeDuration = Duration(seconds: 1);
+const int _chimeFadeSteps = 11;
+final Duration _chimeFadeStepInterval =
+    _chimeFadeDuration ~/ (_chimeFadeSteps - 1);
+
+/// Alarm player volume at fade step [step] (0-based): linear from
+/// [_chimeMinVolume] at step 0 to 1.0 at the last step.
+double _chimeFadeVolumeAt(int step) =>
+    _chimeMinVolume + (1.0 - _chimeMinVolume) * step / (_chimeFadeSteps - 1);
+
 class TimerWidget extends StatefulWidget {
   final Duration time;
   final bool playbackControls;
@@ -1425,8 +1444,13 @@ class _TimerWidgetState extends State<TimerWidget>
           // VolumeFadeStep.time is the offset from alarm start, not a delta,
           // so each step must be later than the previous one.
           fadeSteps: List.generate(
-              10, (i) => VolumeFadeStep(Duration(seconds: 3 * i), 0.1 + (i * 0.1))),
-          volume: 1.0,
+              _chimeFadeSteps,
+              (i) => VolumeFadeStep(
+                  _chimeFadeStepInterval * i, _chimeFadeVolumeAt(i))),
+          // Sets the device volume while the alarm rings (restored after).
+          // Capped at 50% so the chime is always audible, even on a muted
+          // phone, but never as loud as the 100% that startled participants.
+          volume: _chimeDeviceVolume,
         ),
         warningNotificationOnKill: Platform.isIOS,
         androidFullScreenIntent: false,
