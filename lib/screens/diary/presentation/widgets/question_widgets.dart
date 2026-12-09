@@ -958,29 +958,24 @@ class _WebViewResponseCardState extends State<WebViewResponseCard> {
   }
 }
 
-/// Peak volume of the timer's end chime. Kept at 50% because participants
-/// found the chime startling at full volume (#1116).
-const double _chimeVolume = 0.5;
+/// Device volume the end-of-timer alarm sets while it rings (#1116).
+/// The alarm package restores the participant's volume afterwards.
+const double _chimeDeviceVolume = 0.5;
 
-/// Volume the chime starts at before fading in.
-const double _chimeMinVolume = 0.01;
-
-/// How long the chime takes to fade from [_chimeMinVolume] up to
-/// [_chimeVolume]. bowl.wav is ~19.5 s long, so the peak is reached about
-/// halfway through the sound.
-const Duration _chimeFadeDuration = Duration(seconds: 10);
-
-/// The fade is split into [_chimeFadeSteps] equal steps, one every
-/// [_chimeFadeStepInterval].
-const int _chimeFadeSteps = 20;
+/// The alarm chime fades in from [_chimeMinVolume] to full volume (of
+/// [_chimeDeviceVolume]) over [_chimeFadeDuration]. bowl.wav is a struck bowl
+/// that is loudest at the strike and decays (about -4 dB at 1 s, -33 dB at
+/// 10 s), so the fade must be short or the strike is lost.
+const double _chimeMinVolume = 0.05;
+const Duration _chimeFadeDuration = Duration(seconds: 1);
+const int _chimeFadeSteps = 11;
 final Duration _chimeFadeStepInterval =
     _chimeFadeDuration ~/ (_chimeFadeSteps - 1);
 
-/// Chime volume at fade step [step] (0-based), rising linearly from
-/// [_chimeMinVolume] at step 0 to [_chimeVolume] at the last step.
-double _chimeVolumeAt(int step) =>
-    _chimeMinVolume +
-    (_chimeVolume - _chimeMinVolume) * step / (_chimeFadeSteps - 1);
+/// Alarm player volume at fade step [step] (0-based): linear from
+/// [_chimeMinVolume] at step 0 to 1.0 at the last step.
+double _chimeFadeVolumeAt(int step) =>
+    _chimeMinVolume + (1.0 - _chimeMinVolume) * step / (_chimeFadeSteps - 1);
 
 class TimerWidget extends StatefulWidget {
   final Duration time;
@@ -1024,7 +1019,6 @@ class _TimerWidgetState extends State<TimerWidget>
   set remaining(Duration value) => _remainingNotifier.value = value;
 
   Timer? _timer;
-  Timer? _chimeFadeTimer;
 
   bool showTimeUpOverlay = false;
   bool showCompletionText = false;
@@ -1120,7 +1114,6 @@ class _TimerWidgetState extends State<TimerWidget>
     WidgetsBinding.instance.removeObserver(this);
 
     _timer?.cancel();
-    _chimeFadeTimer?.cancel();
     _liveUpdate.detach();
     _liveUpdate.end();
     _shakeController.dispose();
@@ -1429,7 +1422,6 @@ class _TimerWidgetState extends State<TimerWidget>
 
   Future<void> stopAlarm() async {
     try {
-      _chimeFadeTimer?.cancel();
       await Alarm.stopAll();
       if (!mounted) return;
       await player?.stop();
@@ -1451,17 +1443,14 @@ class _TimerWidgetState extends State<TimerWidget>
         volumeSettings: VolumeSettings.staircaseFade(
           // VolumeFadeStep.time is the offset from alarm start, not a delta,
           // so each step must be later than the previous one.
-          // Same fade-in as the in-app chime (see _startSound): from
-          // _chimeMinVolume up to _chimeVolume of the participant's own
-          // volume (#1116).
           fadeSteps: List.generate(
               _chimeFadeSteps,
               (i) => VolumeFadeStep(
-                  _chimeFadeStepInterval * i, _chimeVolumeAt(i))),
-          // `volume` is deliberately left unset: when set, the alarm package
-          // overrides the device's system volume (and on main it forced it to
-          // 100%, which startled participants). Unset, the participant's own
-          // volume is kept, matching the in-app chime.
+                  _chimeFadeStepInterval * i, _chimeFadeVolumeAt(i))),
+          // Sets the device volume while the alarm rings (restored after).
+          // Capped at 50% so the chime is always audible, even on a muted
+          // phone, but never as loud as the 100% that startled participants.
+          volume: _chimeDeviceVolume,
         ),
         warningNotificationOnKill: Platform.isIOS,
         androidFullScreenIntent: false,
@@ -1478,29 +1467,13 @@ class _TimerWidgetState extends State<TimerWidget>
     if (!mounted) return;
 
     try {
-      _chimeFadeTimer?.cancel();
       await player?.stop();
       if (!mounted) return;
 
-      // Start quiet, then step the volume up to _chimeVolume so the chime
-      // fades in instead of startling the participant (#1116).
       await player?.play(
         AssetSource('audio/bowl.wav'),
-        volume: _chimeVolumeAt(0),
+        volume: 1.0,
       );
-      if (!mounted) return;
-
-      var step = 0;
-      _chimeFadeTimer = Timer.periodic(_chimeFadeStepInterval, (timer) {
-        step++;
-        final p = player;
-        if (!mounted || p == null || step >= _chimeFadeSteps) {
-          timer.cancel();
-          return;
-        }
-        p.setVolume(_chimeVolumeAt(step)).catchError(
-            (Object e) => debugPrint("AudioPlayer setVolume error: $e"));
-      });
     } catch (e) {
       debugPrint("AudioPlayer play error: $e");
     }
