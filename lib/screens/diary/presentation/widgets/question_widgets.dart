@@ -958,13 +958,9 @@ class _WebViewResponseCardState extends State<WebViewResponseCard> {
   }
 }
 
-/// Device volume the end-of-timer alarm sets while it rings (#1116).
-/// The alarm package restores the participant's volume afterwards.
-const double _chimeDeviceVolume = 0.5;
-
-/// The alarm chime fades in from [_chimeMinVolume] to full volume (of
-/// [_chimeDeviceVolume]) over [_chimeFadeDuration]. bowl.wav is a struck bowl
-/// that is loudest at the strike and decays (about -4 dB at 1 s, -33 dB at
+/// The alarm chime fades in from [_chimeMinVolume] to full volume (of the
+/// participant's own device volume, #1119) over [_chimeFadeDuration].
+/// bowl.wav is a struck bowl that is loudest at the strike and decays (about -4 dB at 1 s, -33 dB at
 /// 10 s), so the fade must be short or the strike is lost.
 const double _chimeMinVolume = 0.05;
 const Duration _chimeFadeDuration = Duration(seconds: 1);
@@ -1447,11 +1443,16 @@ class _TimerWidgetState extends State<TimerWidget>
               _chimeFadeSteps,
               (i) => VolumeFadeStep(
                   _chimeFadeStepInterval * i, _chimeFadeVolumeAt(i))),
-          // Sets the device volume while the alarm rings (restored after).
-          // Capped at 50% so the chime is always audible, even on a muted
-          // phone, but never as loud as the 100% that startled participants.
-          volume: _chimeDeviceVolume,
+          // No `volume`: the alarm never changes the device's system volume,
+          // so the chime plays at whatever level the participant chose
+          // (#1119). On a muted phone the "Time's Up!" notification is the
+          // only signal.
         ),
+        // Android: play on the media volume (the level the side buttons set)
+        // instead of the separate alarm volume, so the chime matches the
+        // participant's chosen volume (#1119). Also routes to connected
+        // headphones. No effect on iOS.
+        preferConnectedAudioDevice: true,
         warningNotificationOnKill: Platform.isIOS,
         androidFullScreenIntent: false,
         notificationSettings: const NotificationSettings(
