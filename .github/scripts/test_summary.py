@@ -1,41 +1,203 @@
 #!/usr/bin/env python3
-"""Turn `flutter test --file-reporter json:` output into Markdown reports.
+"""Turn `flutter test` output into the PR comment and the run Summary page.
 
-The Dart/Flutter JSON reporter emits one JSON object per line (a stream of
-events). We fold those into pass/fail/skip counts, per-file results, timings,
-and a list of failing tests, then write:
+Inputs
+  * the JSON event stream from `flutter test --file-reporter json:<file>`
+  * coverage/lcov.info from `flutter test --coverage` (optional)
 
-  * <out.md>            concise report used for the sticky PR comment
-  * --summary-out FILE  extended report for the Actions run Summary page
-                        (adds run details, slowest tests, per-file breakdown)
+Outputs
+  * --comment-out FILE  concise report for the sticky PR comment
+  * --summary-out FILE  the same report plus collapsed extras (slowest and
+                        skipped tests) for the Actions run Summary page
+  * stdout              `key=value` lines for $GITHUB_OUTPUT, including
+                        `coverage_ok`, which the gate step uses — so the gate,
+                        the comment and the summary can never disagree.
 
-Usage:
-    test_summary.py <results.json> <out.md> [coverage] [threshold]
-        [--summary-out summary.md] [--lines "<covered> of <total>"]
+Coverage is computed here (instead of installing lcov on the runner) from the
+per-line DA records, after dropping files that match any --exclude glob. The
+gate compares whole line counts, so 28.96% can't round up and pass a 29% gate.
 
-Counts are also printed to stdout as `key=value` lines so the workflow can
-capture them via $GITHUB_OUTPUT.
+Cost: one pass over the events and one over lcov.info — O(n), plus
+O(n log 10) for the slowest-tests heap.
 """
 import argparse
 import heapq
 import json
+import math
+import re
+from dataclasses import dataclass, field
+from fnmatch import fnmatchcase
+
+GENERIC_WIDGET_FAILURE = "Test failed. See exception logs above."
+MAX_LISTED_FAILURES = 30
+COLLAPSE_FAILURES_AFTER = 5
+MAX_ERROR_LINES = 8
+MAX_ERROR_CHARS = 800
+
+
+# --------------------------------------------------------------------------- #
+# Parsing
+# --------------------------------------------------------------------------- #
+@dataclass
+class TestRecord:
+    name: str
+    path: str
+    duration_ms: int = 0
+    error: str = ""
+
+
+@dataclass
+class RunResult:
+    passed: int = 0
+    failures: list = field(default_factory=list)   # [TestRecord]
+    skipped: list = field(default_factory=list)    # [TestRecord]
+    durations: list = field(default_factory=list)  # [TestRecord] that ran
+    run_ms: int = 0
+
+    @property
+    def total(self):
+        return self.passed + len(self.failures) + len(self.skipped)
 
 
 def load_events(path):
+    """Yield JSON events, skipping blank or malformed lines."""
     try:
         with open(path, encoding="utf-8") as handle:
             for line in handle:
                 line = line.strip()
-                if not line:
-                    continue
-                try:
-                    yield json.loads(line)
-                except json.JSONDecodeError:
-                    continue
+                if line:
+                    try:
+                        yield json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
     except FileNotFoundError:
         return
 
 
+def relative_test_path(path):
+    """`/home/runner/work/x/x/test/a_test.dart` -> `test/a_test.dart`."""
+    marker = "/test/"
+    return path[path.index(marker) + 1:] if marker in path else path
+
+
+def widget_exception(prints):
+    """Pull the useful lines out of Flutter's 'EXCEPTION CAUGHT' print block."""
+    lines = "\n".join(prints).splitlines()
+    for i, line in enumerate(lines):
+        if "EXCEPTION CAUGHT BY" in line:
+            body = []
+            for text in lines[i + 1:]:
+                if text.startswith("When the exception was thrown") or text.startswith("═"):
+                    break
+                if text.strip():
+                    body.append(text.rstrip())
+            return "\n".join(body)
+    return ""
+
+
+ABSOLUTE_SOURCE_PATH = re.compile(r"(?:file://)?/\S*?/(test|lib)/")
+
+
+def first_lines(text):
+    text = ABSOLUTE_SOURCE_PATH.sub(r"\1/", text)  # runner paths -> repo paths
+    lines = [line.rstrip() for line in text.strip().splitlines() if line.strip()]
+    clipped = "\n".join(lines[:MAX_ERROR_LINES])
+    return clipped[:MAX_ERROR_CHARS]
+
+
+def parse_results(path):
+    names, suite_of, suite_path, starts = {}, {}, {}, {}
+    errors, prints = {}, {}
+    result = RunResult()
+
+    for event in load_events(path):
+        result.run_ms = max(result.run_ms, event.get("time", 0))
+        kind = event.get("type")
+        if kind == "suite":
+            suite = event["suite"]
+            suite_path[suite["id"]] = relative_test_path(suite.get("path") or "")
+        elif kind == "testStart":
+            test = event["test"]
+            name = test.get("name", "")
+            if name.startswith("loading "):  # failed-to-load file (compile error)
+                name = "loading " + relative_test_path(name[len("loading "):])
+            names[test["id"]] = name
+            suite_of[test["id"]] = test.get("suiteID")
+            starts[test["id"]] = event.get("time", 0)
+        elif kind == "error":
+            errors.setdefault(event["testID"], []).append(event.get("error", ""))
+        elif kind == "print":
+            prints.setdefault(event["testID"], []).append(event.get("message", ""))
+        elif kind == "testDone":
+            tid = event["testID"]
+            if event.get("hidden", False):
+                continue
+            record = TestRecord(
+                name=names.get(tid, f"test #{tid}"),
+                path=suite_path.get(suite_of.get(tid), ""),
+                duration_ms=max(0, event.get("time", 0) - starts.get(tid, 0)),
+            )
+            if event.get("skipped", False):
+                result.skipped.append(record)
+                continue
+            result.durations.append(record)
+            if event.get("result") == "success":
+                result.passed += 1
+                continue
+            message = (errors.get(tid) or [""])[0]
+            if message.startswith(GENERIC_WIDGET_FAILURE):
+                message = widget_exception(prints.get(tid, [])) or message
+            record.error = first_lines(message) or event.get("result") or "failed"
+            result.failures.append(record)
+
+    return result
+
+
+@dataclass
+class Coverage:
+    covered: int
+    total: int
+    minimum: float
+
+    @property
+    def percent(self):
+        return self.covered / self.total * 100 if self.total else 0.0
+
+    @property
+    def needed(self):
+        # Small epsilon so float error can't turn an exact 242.0 into 243.
+        return math.ceil(self.minimum * self.total / 100 - 1e-9)
+
+    @property
+    def ok(self):
+        return self.total > 0 and self.covered >= self.needed
+
+
+def parse_lcov(path, excludes):
+    """Count covered/instrumented lines in lcov.info, skipping excluded files."""
+    covered = total = 0
+    include = False
+    try:
+        with open(path, encoding="utf-8") as handle:
+            for line in handle:
+                if line.startswith("SF:"):
+                    source = line[3:].strip()
+                    if "/lib/" in source and not source.startswith("lib/"):
+                        source = source[source.index("/lib/") + 1:]
+                    include = not any(fnmatchcase(source, p) for p in excludes)
+                elif include and line.startswith("DA:"):
+                    total += 1
+                    hits = line[3:].split(",")[1]
+                    if int(hits.strip() or 0) > 0:
+                        covered += 1
+    except FileNotFoundError:
+        return None
+    return covered, total
+
+
+# --------------------------------------------------------------------------- #
+# Rendering
+# --------------------------------------------------------------------------- #
 def fmt_ms(ms):
     if ms >= 60_000:
         return f"{int(ms // 60_000)}m {round((ms % 60_000) / 1000)}s"
@@ -44,214 +206,129 @@ def fmt_ms(ms):
     return f"{int(ms)}ms"
 
 
-def md_escape(text, limit=90):
-    text = text.replace("|", "\\|")
+def plural(count, word):
+    return f"{count} {word}{'' if count == 1 else 's'}"
+
+
+def cell(text, limit=80):
+    text = text.replace("|", "\\|").replace("\n", " ")
     return text[: limit - 1] + "…" if len(text) > limit else text
 
 
-def bar(pct, width=20):
-    filled = round(width * pct / 100)
-    return "█" * filled + "░" * (width - filled)
+def tests_cell(run):
+    parts = []
+    if run.failures:
+        parts.append(f"**{len(run.failures)} failed**")
+    parts.append(f"{run.passed} passed" if run.failures else f"**{run.passed}** passed")
+    if run.skipped:
+        parts.append(f"{len(run.skipped)} skipped")
+    return " · ".join(parts)
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("results")
-    parser.add_argument("out")
-    parser.add_argument("coverage", nargs="?", default="")
-    parser.add_argument("threshold", nargs="?", default="")
-    parser.add_argument("--summary-out", default="")
-    parser.add_argument("--lines", default="",
-                        help='lcov line detail, e.g. "1234 of 3032"')
-    args = parser.parse_args()
+def coverage_cell(cov):
+    if cov is None:
+        return "not measured"
+    if cov.total == 0:
+        return "⚠️ no lines instrumented"
+    status = "✅" if cov.ok else f"❌ needs {cov.needed - cov.covered:,} more lines"
+    return (f"**{cov.percent:.2f}%** of {cov.total:,} lines · "
+            f"gate {cov.minimum:g}% {status}")
 
-    names = {}        # testID -> test name
-    test_suite = {}   # testID -> suiteID
-    suite_path = {}   # suiteID -> file path
-    errors = {}       # testID -> [error message, ...]
-    results = {}      # testID -> {result, skipped, hidden}
-    starts = {}       # testID -> start time (ms since run start)
-    durations = {}    # testID -> wall-clock ms
-    run_ms = 0        # ms since run start of the last event seen
 
-    for event in load_events(args.results):
-        run_ms = max(run_ms, event.get("time", 0))
-        kind = event.get("type")
-        if kind == "suite":
-            suite = event["suite"]
-            path = suite.get("path") or ""
-            if "/test/" in path:
-                path = path[path.index("/test/") + 1:]
-            suite_path[suite["id"]] = path
-        elif kind == "testStart":
-            test = event["test"]
-            names[test["id"]] = test.get("name", "")
-            test_suite[test["id"]] = test.get("suiteID")
-            starts[test["id"]] = event.get("time", 0)
-        elif kind == "error":
-            errors.setdefault(event["testID"], []).append(event.get("error", ""))
-        elif kind == "testDone":
-            tid = event["testID"]
-            results[tid] = {
-                "result": event.get("result"),
-                "skipped": event.get("skipped", False),
-                "hidden": event.get("hidden", False),
-            }
-            if tid in starts:
-                durations[tid] = max(0, event.get("time", 0) - starts[tid])
-
-    passed = failed = skipped = 0
-    failures = []
-    per_file = {}     # path -> [passed, failed, skipped]
-    for tid, res in results.items():
-        if res["hidden"]:
-            continue
-        path = suite_path.get(test_suite.get(tid), "")
-        counts = per_file.setdefault(path, [0, 0, 0])
-        if res["skipped"]:
-            skipped += 1
-            counts[2] += 1
-        elif res["result"] == "success":
-            passed += 1
-            counts[0] += 1
-        else:
-            failed += 1
-            counts[1] += 1
-            err = (errors.get(tid, [""]) or [""])[0].strip().splitlines()
-            failures.append((
-                names.get(tid, f"test #{tid}"),
-                path,
-                err[0] if err else (res["result"] or "failed"),
-            ))
-
-    total = passed + failed + skipped
-    pass_rate = (passed / total * 100) if total else 0.0
-    icon = "✅" if failed == 0 and total > 0 else ("❌" if failed else "⚠️")
-    status_word = "PASSED" if failed == 0 and total > 0 else ("FAILED" if failed else "NO TESTS")
-
-    lines = [
-        f"## Unit & Widget Tests — {status_word} {icon}",
+def render(run, cov, tests_outcome, *, summary, commit="", run_url=""):
+    tests_ok = not run.failures and run.total > 0 and tests_outcome in ("", "success")
+    passed = tests_ok and (cov is None or cov.ok)
+    out = [
+        f"## {'✅' if passed else '❌'} Unit & Widget Tests {'passed' if passed else 'failed'}",
         "",
-        f"`{bar(pass_rate)}` **{pass_rate:.1f}%** pass rate ({passed}/{total})",
-        "",
-        "| Passed | Failed | Skipped | Total |",
-        "| :---: | :---: | :---: | :---: |",
-        f"| {passed} | {failed} | {skipped} | **{total}** |",
+        "| Tests | Coverage | Test time |",
+        "| :-- | :-- | :-- |",
+        f"| {tests_cell(run)} | {coverage_cell(cov)} | {fmt_ms(run.run_ms)} |",
         "",
     ]
 
-    # Coverage gate block, styled as a Metric/Value table so the PR comment
-    # reads the same as the run summary: explicit PASS/FAIL + the numbers.
-    try:
-        cov_val = float(args.coverage) if args.coverage else None
-        gate_val = float(args.threshold) if args.threshold else None
-    except ValueError:
-        cov_val, gate_val = None, None
+    if run.total == 0:
+        out += ["> [!WARNING]",
+                "> No test results were recorded — `flutter test` likely failed "
+                "before any test ran (build or setup error). Check the **Run tests** step log.",
+                ""]
+    elif tests_outcome not in ("", "success") and not run.failures:
+        out += ["> [!WARNING]",
+                "> `flutter test` failed outside any test (timeout, crash or a "
+                "`tearDownAll` error). Check the **Run tests** step log.",
+                ""]
 
-    if cov_val is not None and gate_val is not None:
-        gate_status = "✅ PASS" if cov_val >= gate_val else "❌ FAIL"
-        detail = f" ({args.lines.replace(' of ', '/')} lines)" if args.lines else ""
-        lines += [
-            f"### Coverage gate {gate_status}",
-            "",
-            "| Metric | Value |",
-            "| --- | --- |",
-            f"| Line coverage | **{cov_val:.2f}%**{detail} |",
-            f"| Threshold | {gate_val:.2f}% |",
-            "",
-        ]
-    elif cov_val is not None:
-        lines += [f"📊 **Coverage: {cov_val:.2f}%**", ""]
+    if run.failures:
+        out += ["### Failing tests", ""]
+        listed = run.failures[:MAX_LISTED_FAILURES]
+        for i, record in enumerate(listed):
+            if i == COLLAPSE_FAILURES_AFTER:
+                rest = len(listed) - COLLAPSE_FAILURES_AFTER
+                out += ["<details>", f"<summary>{plural(rest, 'more failing test')}</summary>", ""]
+            out += [f"**{cell(record.name, 140)}**  ", f"`{record.path}`", "",
+                    "```text", record.error, "```", ""]
+        if len(listed) > COLLAPSE_FAILURES_AFTER:
+            out += ["</details>", ""]
+        if len(run.failures) > MAX_LISTED_FAILURES:
+            out += [f"_…and {len(run.failures) - MAX_LISTED_FAILURES} more — see the run log._", ""]
 
-    if failures:
-        lines.append(f"### ❌ {len(failures)} Failing Test{'s' if len(failures) != 1 else ''}")
-        lines.append("")
-        # Collapsed by default when the list is long, so the PR comment stays scannable.
-        collapse = len(failures) > 10
-        if collapse:
-            lines.append("<details>")
-            lines.append(f"<summary>Show {len(failures)} failures</summary>")
-            lines.append("")
-        for name, path, first in failures[:50]:
-            location = f" · `{path}`" if path else ""
-            lines.append(f"**`{name}`**{location}")
-            if first:
-                lines.append("```")
-                lines.append(first[:300])
-                lines.append("```")
-        if len(failures) > 50:
-            lines.append(f"_…and {len(failures) - 50} more_")
-        if collapse:
-            lines.append("")
-            lines.append("</details>")
-        lines.append("")
+    if summary:
+        slowest = heapq.nlargest(10, run.durations, key=lambda r: r.duration_ms)
+        if slowest:
+            out += ["<details>", "<summary>Slowest tests</summary>", "",
+                    "| Test | File | Time |", "| :-- | :-- | --: |"]
+            out += [f"| {cell(r.name)} | `{r.path}` | {fmt_ms(r.duration_ms)} |" for r in slowest]
+            out += ["", "</details>", ""]
+        if run.skipped:
+            out += ["<details>", f"<summary>{plural(len(run.skipped), 'skipped test')}</summary>", ""]
+            out += [f"- {cell(r.name, 140)} — `{r.path}`" for r in run.skipped]
+            out += ["", "</details>", ""]
+    elif run_url:
+        short = f"`{commit[:7]}` · " if commit else ""
+        out += [f"<sub>{short}[Full report and logs]({run_url})</sub>", ""]
 
-    if total == 0:
-        lines.append("> ⚠️ **No test results were parsed** — the run likely failed "
-                     "before tests executed (build/setup error). Check the log.")
-        lines.append("")
+    return "\n".join(out)
 
-    with open(args.out, "w", encoding="utf-8") as out:
-        out.write("\n".join(lines) + "\n")
 
-    # Extended report for the Actions run Summary page: everything above plus
-    # run details, the slowest tests, and a collapsed per-file breakdown.
+# --------------------------------------------------------------------------- #
+# Entry point
+# --------------------------------------------------------------------------- #
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("results", help="flutter test JSON reporter output")
+    parser.add_argument("--lcov", default="", help="path to lcov.info")
+    parser.add_argument("--exclude", action="append", default=[],
+                        help="glob of source files left out of coverage (repeatable)")
+    parser.add_argument("--min-coverage", type=float, default=0.0)
+    parser.add_argument("--tests-outcome", default="",
+                        help="outcome of the test step (success/failure)")
+    parser.add_argument("--comment-out", default="")
+    parser.add_argument("--summary-out", default="")
+    parser.add_argument("--commit", default="")
+    parser.add_argument("--run-url", default="")
+    args = parser.parse_args()
+
+    run = parse_results(args.results)
+    counts = parse_lcov(args.lcov, args.exclude) if args.lcov else None
+    cov = Coverage(*counts, args.min_coverage) if counts else None
+
+    if args.comment_out:
+        with open(args.comment_out, "w", encoding="utf-8") as out:
+            out.write(render(run, cov, args.tests_outcome, summary=False,
+                             commit=args.commit, run_url=args.run_url) + "\n")
     if args.summary_out:
-        extra = list(lines)
-        if total > 0:
-            extra += [
-                "### Run details",
-                "",
-                "| Metric | Value |",
-                "| --- | --- |",
-                f"| Wall-clock test time | {fmt_ms(run_ms)} |",
-                f"| Test files | {len(per_file)} |",
-                f"| Tests executed | {total} |",
-                "",
-            ]
-
-            # Only real, executed tests — no hidden loader entries, no skips.
-            ran = {
-                tid: ms for tid, ms in durations.items()
-                if ms > 0 and tid in results
-                and not results[tid]["hidden"] and not results[tid]["skipped"]
-            }
-            slowest = heapq.nlargest(10, ran.items(), key=lambda kv: kv[1])
-            if slowest:
-                extra += [
-                    "### 🐢 Slowest tests",
-                    "",
-                    "| Test | File | Duration |",
-                    "| --- | --- | ---: |",
-                ]
-                for tid, ms in slowest:
-                    extra.append(
-                        f"| {md_escape(names.get(tid, f'test #{tid}'))} "
-                        f"| `{suite_path.get(test_suite.get(tid), '')}` "
-                        f"| {fmt_ms(ms)} |"
-                    )
-                extra.append("")
-
-            extra += [
-                "<details>",
-                f"<summary>Per-file results ({len(per_file)} files)</summary>",
-                "",
-                "| File | Passed | Failed | Skipped |",
-                "| --- | ---: | ---: | ---: |",
-            ]
-            # Failing files first, then alphabetical, so problems surface on top.
-            for path, (p, f, s) in sorted(per_file.items(),
-                                          key=lambda kv: (-kv[1][1], kv[0])):
-                extra.append(f"| `{path}` | {p} | {'**' + str(f) + '**' if f else 0} | {s} |")
-            extra += ["", "</details>", ""]
-
         with open(args.summary_out, "w", encoding="utf-8") as out:
-            out.write("\n".join(extra) + "\n")
+            out.write(render(run, cov, args.tests_outcome, summary=True) + "\n")
 
-    print(f"passed={passed}")
-    print(f"failed={failed}")
-    print(f"skipped={skipped}")
-    print(f"total={total}")
+    print(f"passed={run.passed}")
+    print(f"failed={len(run.failures)}")
+    print(f"skipped={len(run.skipped)}")
+    print(f"total={run.total}")
+    print(f"coverage={cov.percent:.2f}" if cov else "coverage=")
+    print(f"covered={cov.covered if cov else ''}")
+    print(f"lines={cov.total if cov else ''}")
+    print(f"needed={cov.needed if cov else ''}")
+    print(f"coverage_ok={'true' if cov and cov.ok else 'false'}")
 
 
 if __name__ == "__main__":
