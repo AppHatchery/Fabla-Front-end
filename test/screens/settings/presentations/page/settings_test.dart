@@ -299,14 +299,14 @@ void main() {
     expect(find.text('test-login'), findsOneWidget);
 
     // Onboarding survey tile.
-    expect(find.text('Onboarding Survey'), findsOneWidget);
+    expect(find.text('Onboarding Details'), findsOneWidget);
     // Chevron icon appears twice: once in the survey tile, once in the "Help section"
     expect(find.byIcon(Icons.chevron_right_rounded), findsAtLeast(1));
 
     // Survey tile container styling.
     final container = tester.widget<Container>(
       find.ancestor(
-        of: find.text('Onboarding Survey'),
+        of: find.text('Onboarding Details'),
         matching: find.byType(Container),
       ),
     );

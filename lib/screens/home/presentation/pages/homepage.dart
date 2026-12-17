@@ -198,14 +198,14 @@ class _HomePageState extends State<HomePage>
             ),
           ] else if (state.shouldShowEndState) ...[
             Text(
-              "Today's Entries",
+              "Today's Diaries",
               style: CustomTypography().headlineMedium(),
               textAlign: TextAlign.left,
             ),
             Center(child: EndStateWidget()),
           ] else if (state.shouldShowFreeDay) ...[
             Text(
-              "Today's Entries",
+              "Today's Diaries",
               style: CustomTypography().headlineMedium(),
               textAlign: TextAlign.left,
             ),

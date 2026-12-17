@@ -165,7 +165,7 @@ class _FinishPageState extends State<FinishPage> with WidgetsBindingObserver {
                   // ),
                   CustomFlatButton(
                     onClick: () => _next(context),
-                    text: "Get Started",
+                    text: "Let's Do It!",
                     color: CustomColors.fillWhite,
                     textColor: CustomColors.productNormalActive,
                   )

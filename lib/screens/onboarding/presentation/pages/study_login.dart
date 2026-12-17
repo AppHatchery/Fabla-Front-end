@@ -6,7 +6,6 @@ import 'package:audio_diaries_flutter/services/route_service.dart';
 import 'package:audio_diaries_flutter/theme/components/buttons.dart';
 import 'package:audio_diaries_flutter/theme/custom_colors.dart';
 import 'package:audio_diaries_flutter/theme/custom_typography.dart';
-import 'package:audio_diaries_flutter/theme/resources/strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'dart:math' show pi;
@@ -193,7 +192,7 @@ class _StudyLoginState extends State<StudyLogin> with WidgetsBindingObserver {
                     ),
                     Text(
                       textScaler: getAdaptiveTextScaler(context),
-                        "Welcome to Fabla! ${Strings.wavingEmoji}",
+                        "Welcome to Fabla!",
                         style: CustomTypography()
                             .headlineLarge(color: CustomColors.textWhite)),
                     const SizedBox(
@@ -201,7 +200,7 @@ class _StudyLoginState extends State<StudyLogin> with WidgetsBindingObserver {
                     ),
                     Text(
                       textScaler: getAdaptiveTextScaler(context),
-                        "Fabla is a tool for daily experience research, audio diaries and more ${Strings.telescope}",
+                        "Fabla is a tool for daily experience research, audio diaries and more.",
                         style: CustomTypography()
                             .titleSmall(color: CustomColors.textWhite)),
                     const SizedBox(

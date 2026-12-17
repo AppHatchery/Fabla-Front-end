@@ -28,7 +28,7 @@ class TodaysDiaryList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "Today's Entries",
+          "Today's Diaries",
           style: CustomTypography().headlineMedium(),
           textAlign: TextAlign.left,
         ),

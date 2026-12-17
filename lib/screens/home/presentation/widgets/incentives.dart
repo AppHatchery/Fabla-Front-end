@@ -71,31 +71,8 @@ class _StudyIncentivesState extends State<StudyIncentives> {
                 children: [
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      // Invisible twin of the close button so the title is
-                      // centred on the sheet, not in the space left of it.
-                      ExcludeSemantics(
-                        child: Visibility(
-                          visible: false,
-                          maintainSize: true,
-                          maintainAnimation: true,
-                          maintainState: true,
-                          child: closeButton(),
-                        ),
-                      ),
-                      // The title must be the Row's direct Expanded child so
-                      // it gets a bounded width; WordSafeText needs that to
-                      // shrink long words instead of overflowing.
-                      Expanded(
-                        child: WordSafeText(
-                          "Incentives Earned",
-                          style: CustomTypography()
-                              .titleLarge(color: CustomColors.yellowDark),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                      closeButton(),
-                    ],
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [closeButton()],
                   ),
                   //Days active
                   Padding(
@@ -150,6 +127,13 @@ class _StudyIncentivesState extends State<StudyIncentives> {
                 currency: widget.studies.first.incentive.currency),
             style: CustomTypography().headlineLargeCustom(
                 color: CustomColors.yellowDark, fontSize: 64.sp),
+          ),
+        ),
+        Center(
+          child: WordSafeText(
+            "Incentives Earned",
+            style: CustomTypography().titleLarge(color: CustomColors.yellowDark),
+            textAlign: TextAlign.center,
           ),
         ),
       ],

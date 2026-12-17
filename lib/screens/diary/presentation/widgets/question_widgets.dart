@@ -1500,7 +1500,7 @@ class _TimerWidgetState extends State<TimerWidget>
               children: [
                 Flexible(
                   child: Text(
-                    "Time Length",
+                    "Timer Duration",
                     style: CustomTypography().custom(
                         fontSize: 18,
                         fontWeight: FontWeight.w500,

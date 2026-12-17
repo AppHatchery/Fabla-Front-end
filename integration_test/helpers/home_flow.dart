@@ -11,7 +11,7 @@ Future<void> homeFlow(WidgetTester tester) async {
   await tester.pump();
 
   expect(find.byType(TodayGoalWidget), findsOneWidget);
-  expect(find.text("Today's Goal"), findsOneWidget);
+  expect(find.text("Today's Goals"), findsOneWidget);
   expect(find.byKey(Key('displayText')), findsNWidgets(3));
 
   expect(find.byType(WeeklyGoalWidget), findsOneWidget);
@@ -35,7 +35,7 @@ Future<void> homeFlow(WidgetTester tester) async {
   await tester.pump(Duration(seconds: 4));
 
   expect(find.byType(TodaysDiaryList), findsOneWidget);
-  expect(find.text("Today's Entries"), findsOneWidget);
+  expect(find.text("Today's Diaries"), findsOneWidget);
 
   await tester.tap(find.text("Camera Diary"));
   await tester.pump(Duration(seconds: 2));
