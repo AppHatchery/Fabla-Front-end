@@ -39,3 +39,10 @@ class Answer {
     );
   }
 }
+
+extension AnswerContent on Answer {
+  /// Whether anything is left in this answer. A cleared or emptied answer
+  /// keeps its row but has no response and no recordings.
+  bool get hasContent =>
+      (response?.isNotEmpty ?? false) || recordings.isNotEmpty;
+}
