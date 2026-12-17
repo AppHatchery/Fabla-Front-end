@@ -92,7 +92,8 @@ class PromptModel {
       multipleAnswer: prompt.multipleAnswer,
       conditions: prompt.conditions != null
           ? (jsonDecode(prompt.conditions!) as List)
-              .map((e) => PromptCondition.fromJson(e))
+              .map(PromptCondition.tryParse)
+              .whereType<PromptCondition>()
               .toList()
           : null,
       conditionLogic: prompt.conditionLogic != null
@@ -113,14 +114,13 @@ class PromptModel {
       required: json['required'],
       subtitle: json['subtitle'],
       multipleAnswer: json['multiple_answer'],
-      conditions: json['conditions'] != null
+      conditions: json['conditions'] is List
           ? (json['conditions'] as List)
-              .map((e) => PromptCondition.fromJson(e))
+              .map(PromptCondition.tryParse)
+              .whereType<PromptCondition>()
               .toList()
           : null,
-      conditionLogic: json['condition_logic'] != null
-          ? ConditionLogic.values.byName(json['condition_logic'])
-          : null,
+      conditionLogic: parseConditionLogic(json['condition_logic']),
     );
   }
 

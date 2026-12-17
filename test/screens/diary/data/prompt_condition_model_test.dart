@@ -98,8 +98,8 @@ void main() {
           promptWith(conditions: [equalsOn(1, 'Yes'), equalsOn(2, 'Complete')]);
 
       expect(
-          prompt.shouldShow(
-              {1: answerOf('Yes'), 2: answerOf('timer| Complete')}),
+          prompt
+              .shouldShow({1: answerOf('Yes'), 2: answerOf('timer| Complete')}),
           isTrue);
       expect(prompt.shouldShow({1: answerOf('Yes')}), isFalse);
     });
@@ -189,9 +189,61 @@ void main() {
     });
 
     test('an entity without conditions maps to null', () {
-      final restored = PromptModel.fromEntity(Prompt.fromModel(protocolPrompt()));
+      final restored =
+          PromptModel.fromEntity(Prompt.fromModel(protocolPrompt()));
       expect(restored.conditions, isNull);
       expect(restored.conditionLogic, isNull);
+    });
+  });
+
+  group('lenient protocol parsing', () {
+    Map<String, dynamic> protocolJson(Map<String, dynamic> extra) => {
+          'id': 7,
+          'question_number': 3,
+          'title': 'Q3',
+          'type': 'text',
+          'required': true,
+          'subtitle': null,
+          'multiple_answer': false,
+          ...extra,
+        };
+
+    test('condition_logic is read in any case, unknown values give null', () {
+      expect(
+          PromptModel.fromJson(protocolJson({'condition_logic': 'OR'}))
+              .conditionLogic,
+          ConditionLogic.or);
+      expect(
+          PromptModel.fromJson(protocolJson({'condition_logic': ' And '}))
+              .conditionLogic,
+          ConditionLogic.and);
+      expect(
+          PromptModel.fromJson(protocolJson({'condition_logic': 'xor'}))
+              .conditionLogic,
+          isNull);
+    });
+
+    test('drops a malformed condition and keeps the rest', () {
+      final model = PromptModel.fromJson(protocolJson({
+        'conditions': [
+          {'condition_type': 'equals', 'expected_value': 'Yes'},
+          {'target_question_number': 2, 'expected_value': 'Yes'},
+          'not an object',
+          {
+            'target_question_number': '2',
+            'condition_type': 'equals',
+            'expected_value': 'Yes'
+          },
+        ],
+      }));
+      expect(model.conditions, hasLength(1));
+      expect(model.conditions!.single.targetPrompt, 2);
+    });
+
+    test('tryParse returns null without a target or type', () {
+      expect(PromptCondition.tryParse({'condition_type': 'equals'}), isNull);
+      expect(PromptCondition.tryParse({'target_question_number': 1}), isNull);
+      expect(parseConditionLogic(null), isNull);
     });
   });
 }

@@ -316,7 +316,7 @@ class _DiarySummaryPageState extends State<DiarySummaryPage>
   }
 
   bool _isRequiredAndUnanswered(PromptModel prompt) {
-    // if (!prompt.required) return false;
+    if (!prompt.required) return false;
     final answer = prompt.answer;
     switch (prompt.responseType) {
       case ResponseType.timer:

@@ -12,13 +12,18 @@ import 'package:equatable/equatable.dart';
 part 'diary_session_state.dart';
 
 class DiarySessionCubit extends Cubit<DiarySessionState> {
-  DiarySessionCubit() : super(const DiarySessionLoading());
+  DiarySessionCubit({PromptRepository? repository})
+      : _injectedRepository = repository,
+        super(const DiarySessionLoading());
 
-  final PromptRepository _repository = PromptRepository();
+  final PromptRepository? _injectedRepository;
+  late final PromptRepository _repository =
+      _injectedRepository ?? PromptRepository();
 
   DiaryModel? _diary;
   List<PromptModel> _allPrompts = [];
   Map<int, Answer> _answers = {};
+  int _saveFailures = 0;
 
   void init(DiaryModel diary) {
     _diary = diary;
@@ -30,8 +35,8 @@ class DiarySessionCubit extends Cubit<DiarySessionState> {
       _answers = session.answers;
       emit(DiarySessionReady(visiblePrompts: _computeVisible()));
     } catch (e, stackTrace) {
-      CrashlyticsService().recordError(e, stackTrace,
-          reason: 'DiarySessionCubit.init');
+      CrashlyticsService()
+          .recordError(e, stackTrace, reason: 'DiarySessionCubit.init');
       emit(DiarySessionError(e.toString()));
     }
   }
@@ -53,21 +58,14 @@ class DiarySessionCubit extends Cubit<DiarySessionState> {
         index: index,
       );
 
-      if (!saved) return;
+      if (!saved) {
+        _emitSaveFailed(prompt.id);
+        return;
+      }
 
       final refreshed = _repository.loadPromptWithAnswer(_diary!, prompt.id);
       _updateCache(refreshed);
-
-      // Walk all prompts in question_number order. Prompts that are answered
-      // but whose conditions are no longer met (old branch) have their answers
-      // cleared so they don't appear in the summary or get submitted.
-      for (final p in _allPrompts) {
-        if (_answers.containsKey(p.questionNumber) && !p.shouldShow(_answers)) {
-          final freshPrompt = _repository.loadPromptWithAnswer(_diary!, p.id);
-          await _repository.clearAnswer(_diary!, freshPrompt);
-          _answers.remove(p.questionNumber);
-        }
-      }
+      await _clearClosedBranches();
 
       emit(DiarySessionResponseSaved(
         promptId: prompt.id,
@@ -75,9 +73,10 @@ class DiarySessionCubit extends Cubit<DiarySessionState> {
       ));
       emit(DiarySessionReady(visiblePrompts: _computeVisible()));
     } catch (e, stackTrace) {
-      CrashlyticsService().recordError(e, stackTrace,
-          reason: 'DiarySessionCubit.saveAnswer');
+      CrashlyticsService()
+          .recordError(e, stackTrace, reason: 'DiarySessionCubit.saveAnswer');
       dev.log('Error saving answer: $e', name: 'DiarySessionCubit');
+      _emitSaveFailed(prompt.id);
     }
   }
 
@@ -100,13 +99,36 @@ class DiarySessionCubit extends Cubit<DiarySessionState> {
 
       final refreshed = _repository.loadPromptWithAnswer(_diary!, prompt.id);
       _updateCache(refreshed);
+      await _clearClosedBranches();
 
       emit(DiarySessionResponseDeleted(promptId: prompt.id));
       emit(DiarySessionReady(visiblePrompts: _computeVisible()));
     } catch (e, stackTrace) {
-      CrashlyticsService().recordError(e, stackTrace,
-          reason: 'DiarySessionCubit.removeAnswer');
+      CrashlyticsService()
+          .recordError(e, stackTrace, reason: 'DiarySessionCubit.removeAnswer');
     }
+  }
+
+  /// Walks the prompts in question order and clears the answers of any whose
+  /// conditions no longer hold (a branch the participant has left), so they
+  /// are not shown, summarised or submitted, and cannot keep later
+  /// conditions true. The cache is refreshed too, so a question that comes
+  /// back later shows up empty.
+  Future<void> _clearClosedBranches() async {
+    for (final p in _allPrompts.toList()) {
+      if (_answers.containsKey(p.questionNumber) && !p.shouldShow(_answers)) {
+        final fresh = _repository.loadPromptWithAnswer(_diary!, p.id);
+        await _repository.clearAnswer(_diary!, fresh);
+        _updateCache(_repository.loadPromptWithAnswer(_diary!, p.id));
+        _answers.remove(p.questionNumber);
+      }
+    }
+  }
+
+  void _emitSaveFailed(int promptId) {
+    _saveFailures++;
+    emit(DiarySessionSaveFailed(promptId: promptId, attempt: _saveFailures));
+    emit(DiarySessionReady(visiblePrompts: _computeVisible()));
   }
 
   List<PromptModel> _computeVisible() {
@@ -118,7 +140,7 @@ class DiarySessionCubit extends Cubit<DiarySessionState> {
     if (idx >= 0) _allPrompts[idx] = refreshed;
 
     final answer = refreshed.answer;
-    if (answer != null) {
+    if (answer != null && answer.hasContent) {
       _answers[refreshed.questionNumber] = answer;
     } else {
       _answers.remove(refreshed.questionNumber);

@@ -58,7 +58,7 @@ class PromptRepository {
       final answer = entity.answers.elementAtOrNull(diary.currentEntry);
       final model = PromptModel.fromEntity(entity).copyWith(answer: answer);
       models.add(model);
-      if (answer != null) {
+      if (answer != null && answer.hasContent) {
         answers[entity.questionNumber] = answer;
       }
     }

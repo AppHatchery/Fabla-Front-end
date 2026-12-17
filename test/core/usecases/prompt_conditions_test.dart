@@ -241,4 +241,26 @@ void main() {
           condition(ConditionType.afterTime, '12:00').evaluate(null), isFalse);
     });
   });
+
+  group('review fixes', () {
+    test('equals matches slider answers saved as doubles', () {
+      // The slider saves value.toString() of a double: 5 is stored as "5.0".
+      expect(
+          condition(ConditionType.equals, 5).evaluate(answerOf('5.0')), isTrue);
+      expect(condition(ConditionType.equals, '5').evaluate(answerOf('5.0')),
+          isTrue);
+      expect(condition(ConditionType.equals, 5).evaluate(answerOf('5.5')),
+          isFalse);
+      expect(condition(ConditionType.notEquals, 5).evaluate(answerOf('5.0')),
+          isFalse);
+    });
+
+    test('answered treats an emptied response list as unanswered', () {
+      final emptied = Answer(id: 0, date: DateTime(2026), response: []);
+      expect(
+          condition(ConditionType.answered, null).evaluate(emptied), isFalse);
+      expect(
+          condition(ConditionType.notAnswered, null).evaluate(emptied), isTrue);
+    });
+  });
 }

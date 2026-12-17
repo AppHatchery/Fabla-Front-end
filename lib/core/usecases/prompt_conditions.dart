@@ -50,9 +50,20 @@ extension PromptConditionEvaluation on PromptCondition {
     final expected = expectedValue.toString().trim().toLowerCase();
     final response = answer.response!.first.trim().toLowerCase();
 
-    if (response == expected) return true;
+    if (_sameValue(response, expected)) return true;
 
-    return response.split('|').any((entry) => entry.trim() == expected);
+    return response
+        .split('|')
+        .any((entry) => _sameValue(entry.trim(), expected));
+  }
+
+  /// Equal as text, or as numbers when both sides are numbers: the slider
+  /// saves a double's text ("5.0"), which should still equal 5.
+  bool _sameValue(String a, String b) {
+    if (a == b) return true;
+    final x = double.tryParse(a);
+    final y = double.tryParse(b);
+    return x != null && y != null && x == y;
   }
 
   bool _evaluateNotEquals(Answer? answer) {
@@ -109,12 +120,10 @@ extension PromptConditionEvaluation on PromptCondition {
   bool _evaluateAnswered(Answer? answer) {
     if (answer == null) return false;
 
-    // Check single value
-    if (answer.response != null) {
-      return answer.response!.first.trim().isNotEmpty;
-    }
-
-    return false;
+    // An answer whose entries were all removed leaves an empty list.
+    final response = answer.response;
+    if (response == null || response.isEmpty) return false;
+    return response.first.trim().isNotEmpty;
   }
 
   bool _evaluateNotAnswered(Answer? answer) {

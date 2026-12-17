@@ -635,6 +635,19 @@ ConditionType parseConditionType(String value) {
   }
 }
 
+/// Reads a protocol's condition_logic ("and"/"or", any case). Anything else
+/// gives null, which shouldShow treats as AND.
+ConditionLogic? parseConditionLogic(dynamic value) {
+  switch (value?.toString().trim().toLowerCase()) {
+    case 'and':
+      return ConditionLogic.and;
+    case 'or':
+      return ConditionLogic.or;
+    default:
+      return null;
+  }
+}
+
 String conditionTypeToString(ConditionType type) {
   switch (type) {
     case ConditionType.equals:

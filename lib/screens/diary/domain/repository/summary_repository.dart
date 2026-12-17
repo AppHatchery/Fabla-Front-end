@@ -73,10 +73,10 @@ class SummaryRepository {
 
         if (shouldShow) {
           visiblePrompts.add(prompt);
-          if (prompt.answer != null) {
+          if (prompt.answer?.hasContent ?? false) {
             answersMap[prompt.questionNumber] = prompt.answer!;
           }
-        } else if (prompt.answer != null) {
+        } else if (prompt.answer?.hasContent ?? false) {
           // Prompt is on a stale branch — clear its answer so it is not
           // submitted and does not pollute future condition checks.
           await promptRepository.clearAnswer(diary, prompt);

@@ -52,7 +52,8 @@ class _NewDiaryPageState extends State<NewDiaryPage>
   bool showCloseIcon = true;
   // Functions to run before moving to the next page
   List<Function> preFunctions = [];
-  final List<GlobalKey<_QuestionPageState>> _questionPageKeys = [];
+  // One key per prompt id, so the open question can be scrolled to the top.
+  final Map<int, GlobalKey<_QuestionPageState>> _questionPageKeys = {};
   // The prompts conditional logic currently shows; currentPage indexes this.
   List<PromptModel> _visiblePrompts = [];
   // Whether the diary has been opened on its resume page yet.
@@ -72,8 +73,9 @@ class _NewDiaryPageState extends State<NewDiaryPage>
   bool get _appInForeground =>
       WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
 
-  PromptModel? get _currentPrompt =>
-      currentPage < _visiblePrompts.length ? _visiblePrompts[currentPage] : null;
+  PromptModel? get _currentPrompt => currentPage < _visiblePrompts.length
+      ? _visiblePrompts[currentPage]
+      : null;
 
   /// The open question's place in the whole diary, matching the progress bar
   /// and the "Question X/Y" label.
@@ -158,10 +160,6 @@ class _NewDiaryPageState extends State<NewDiaryPage>
     sessionCubit = BlocProvider.of<DiarySessionCubit>(context);
     sessionCubit.init(widget.diary);
     timer.start();
-    // loop to initialize keys for each prompt
-    for (int i = 0; i < widget.diary.prompts.length; i++) {
-      _questionPageKeys.add(GlobalKey<_QuestionPageState>());
-    }
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     showTip();
@@ -227,7 +225,7 @@ class _NewDiaryPageState extends State<NewDiaryPage>
   /// question, so move on to the one the notification named.
   void _answerNextFromNotification() {
     if (!mounted || !ableToContinue || _isCurrentPageLast) return;
-    nextPage(_visiblePrompts);
+    nextPage();
   }
 
   @override
@@ -242,11 +240,13 @@ class _NewDiaryPageState extends State<NewDiaryPage>
     super.dispose();
   }
 
-  void nextPage(List<PromptModel> visiblePrompts) {
+  /// Reads the visible prompts as they are now, not as they were when a
+  /// button or sheet was built: an answer can reveal a follow-up question.
+  void nextPage() {
     for (var fn in preFunctions) {
       fn();
     }
-    if (currentPage < visiblePrompts.length - 1) {
+    if (currentPage < _visiblePrompts.length - 1) {
       track(timer.reset(), "Next");
       controller.nextPage(
           duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
@@ -288,12 +288,9 @@ class _NewDiaryPageState extends State<NewDiaryPage>
   }
 
   void _scrollToTopOfCurrentQuestion() {
-    if (currentPage < _questionPageKeys.length) {
-      final GlobalKey<_QuestionPageState> currentKey =
-          _questionPageKeys[currentPage];
-      final _QuestionPageState? currentState = currentKey.currentState;
-      currentState?.scrollToTop();
-    }
+    final prompt = _currentPrompt;
+    if (prompt == null) return;
+    _questionPageKeys[prompt.id]?.currentState?.scrollToTop();
   }
 
   @override
@@ -305,10 +302,13 @@ class _NewDiaryPageState extends State<NewDiaryPage>
       },
       child: BlocConsumer<DiarySessionCubit, DiarySessionState>(
         buildWhen: (_, current) =>
-            current is DiarySessionReady || current is DiarySessionLoading,
+            current is DiarySessionReady ||
+            current is DiarySessionLoading ||
+            current is DiarySessionError,
         builder: (context, state) {
           if (state is DiarySessionLoading) return _buildLoading();
           if (state is DiarySessionReady) return _buildDiary(state);
+          if (state is DiarySessionError) return _buildLoadFailed();
           return _buildLoading();
         },
         listener: (context, state) {
@@ -338,9 +338,62 @@ class _NewDiaryPageState extends State<NewDiaryPage>
     );
   }
 
+  /// Shown when the diary's questions could not be loaded, instead of an
+  /// endless spinner.
+  Widget _buildLoadFailed() {
+    return _buildMessage(
+      "We couldn't open this diary. Please try again, or contact your study team if this keeps happening.",
+      buttonText: "Back to Home",
+      onClick: previousPage,
+    );
+  }
+
+  /// Shown when conditional logic leaves no question to answer.
+  Widget _buildNoQuestions() {
+    return _buildMessage(
+      "There are no questions for you to answer in this diary right now.",
+      buttonText: "Review Summary",
+      onClick: nextPage,
+    );
+  }
+
+  Widget _buildMessage(String message,
+      {required String buttonText, required VoidCallback onClick}) {
+    return Scaffold(
+      backgroundColor: CustomColors.fillNormal,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            children: [
+              Expanded(
+                child: Center(
+                  child: Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    textScaler: getAdaptiveTextScaler(context),
+                    style: CustomTypography()
+                        .bodyLarge(color: CustomColors.textNormalContent),
+                  ),
+                ),
+              ),
+              CustomFlatButton(onClick: onClick, text: buttonText),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildDiary(DiarySessionReady state) {
     final visiblePrompts = state.visiblePrompts;
     _visiblePrompts = visiblePrompts;
+    if (visiblePrompts.isEmpty) return _buildNoQuestions();
+    // A shorter list (an answer hid later questions) must not leave the
+    // page index past its end before the post-frame jump runs.
+    if (currentPage >= visiblePrompts.length) {
+      currentPage = visiblePrompts.length - 1;
+    }
     _resumeOnce(visiblePrompts);
     final isLastPage = currentPage == visiblePrompts.length - 1;
 
@@ -427,7 +480,8 @@ class _NewDiaryPageState extends State<NewDiaryPage>
                 children: visiblePrompts.asMap().entries.map((entry) {
                   final scaffoldKey = GlobalKey<ScaffoldState>();
                   return QuestionPage(
-                    key: ValueKey(entry.value.id),
+                    key: _questionPageKeys.putIfAbsent(
+                        entry.value.id, () => GlobalKey<_QuestionPageState>()),
                     index: entry.key,
                     currentPage: currentPage,
                     diary: widget.diary,
@@ -440,7 +494,7 @@ class _NewDiaryPageState extends State<NewDiaryPage>
                       if (value) _onAnswerSavedInBackground();
                     },
                     previousPage: previousPage,
-                    nextPage: () => nextPage(visiblePrompts),
+                    nextPage: nextPage,
                     isLastPage: isLastPage,
                     addToPreFunction: (fn) => preFunctions.add(fn),
                   );
@@ -476,11 +530,11 @@ class _NewDiaryPageState extends State<NewDiaryPage>
                     Expanded(
                       flex: 3,
                       child: CustomFlatButton(
-                        isDisabled: visiblePrompts[currentPage].responseType ==
-                                ResponseType.timer
-                            ? false
-                            : !ableToContinue,
-                        onClick: () => nextPage(visiblePrompts),
+                        isDisabled:
+                            _currentPrompt?.responseType == ResponseType.timer
+                                ? false
+                                : !ableToContinue,
+                        onClick: nextPage,
                         text: "Next",
                       ),
                     ),
@@ -591,7 +645,6 @@ class _QuestionPageState extends State<QuestionPage>
   @override
   Future<void> reevaluateAnswers() => checkForResponse(promptModel);
 
-
   @override
   void initState() {
     super.initState();
@@ -650,7 +703,19 @@ class _QuestionPageState extends State<QuestionPage>
               state.promptId == widget.prompt.id) {
             setState(() => promptModel = state.updatedPrompt);
             checkForResponse(state.updatedPrompt);
-            _showSuccessModal();
+            // After the next frame, once the diary has rebuilt with any
+            // question this answer revealed, so the sheet's label and its
+            // Next go to that question rather than to the summary.
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _showSuccessModal();
+            });
+          } else if (state is DiarySessionSaveFailed &&
+              state.promptId == widget.prompt.id) {
+            // Nothing was stored: put the question back as it was saved and
+            // tell the participant, so the answer is not silently lost.
+            setState(() {});
+            checkForResponse(promptModel);
+            _showErrorModal();
           } else if (state is DiarySessionResponseDeleted &&
               state.promptId == widget.prompt.id) {
             _dismissSuccessModal();
@@ -904,8 +969,7 @@ class _QuestionPageState extends State<QuestionPage>
         isValidResponse = true;
         break;
       case ResponseType.textAudio:
-        isValidResponse =
-            usable > 0 || (answer?.response?.isNotEmpty ?? false);
+        isValidResponse = usable > 0 || (answer?.response?.isNotEmpty ?? false);
         break;
       case ResponseType.audio:
       case ResponseType.image:
@@ -946,8 +1010,9 @@ class _QuestionPageState extends State<QuestionPage>
                     subtitle: prompt.subtitle,
                     hint: hint,
                     limit: prompt.option?.maxLength,
-                    questionNumber:
-                        widget.diary.prompts.indexWhere((p) => p.id == prompt.id) + 1,
+                    questionNumber: widget.diary.prompts
+                            .indexWhere((p) => p.id == prompt.id) +
+                        1,
                     questionCount: widget.diary.prompts.length,
                     suggested: prompt.option?.suggestedLength,
                     onSave: (value) =>
@@ -1006,6 +1071,11 @@ class _QuestionPageState extends State<QuestionPage>
         text: (widget.isLastPage ?? true) ? "Review Summary" : "Next Question",
       );
     });
+  }
+
+  void _showErrorModal() {
+    _bottomSheetController = widget.scaffoldKey.currentState
+        ?.showBottomSheet((context) => const BottomErrorModal());
   }
 
   void _dismissSuccessModal() {

@@ -42,6 +42,18 @@ final class DiarySessionResponseDeleted extends DiarySessionState {
   List<Object?> get props => [promptId];
 }
 
+/// Saving an answer to [promptId] failed; the stored answer is unchanged.
+/// [attempt] keeps repeated failures distinct, so each one is reported.
+final class DiarySessionSaveFailed extends DiarySessionState {
+  final int promptId;
+  final int attempt;
+
+  const DiarySessionSaveFailed({required this.promptId, required this.attempt});
+
+  @override
+  List<Object?> get props => [promptId, attempt];
+}
+
 final class DiarySessionError extends DiarySessionState {
   final String message;
 
