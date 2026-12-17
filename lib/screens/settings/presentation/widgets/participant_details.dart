@@ -232,7 +232,7 @@ class _ParticipantDetailsState extends State<ParticipantDetails> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Onboarding Survey",
+                        "Onboarding Details",
                         style: CustomTypography().bodyLarge(
                             color: CustomColors.productNormalActive,
                             weight: FontWeight.w500),

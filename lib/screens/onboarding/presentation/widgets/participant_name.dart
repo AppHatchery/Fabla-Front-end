@@ -36,7 +36,7 @@ class _ParticipantNameState extends State<ParticipantName> {
           key: widget.globalKey,
           controller: widget.controller,
           focusNode: widget.node,
-          hint: "Enter your preferred name",
+          hint: "Fabio",
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
           filled: true,
           borderRadius: BorderRadius.circular(11),

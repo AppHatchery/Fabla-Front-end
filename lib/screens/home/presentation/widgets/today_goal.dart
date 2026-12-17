@@ -17,6 +17,9 @@ import 'dart:developer' as dev;
 
 import '../../../../core/usecases/font_scaler_detector_and_adjuster.dart';
 
+/// The heading above the goal rings: one ring per study's daily goal.
+String goalTitle(int rings) => rings > 1 ? "Today's Goals" : "Today's Goal";
+
 class TodayGoalWidget extends StatefulWidget {
   final Map<StudyModel, DailyGoalData> dailyGoal;
   final int weeklyEntries;
@@ -87,7 +90,8 @@ class _TodayGoalWidgetState extends State<TodayGoalWidget> {
       spacing: 16,
       children: [
         widget.dailyGoal.isNotEmpty
-            ? Text("Today's Goal", style: CustomTypography().titleLarge())
+            ? Text(goalTitle(widget.dailyGoal.length),
+                style: CustomTypography().titleLarge())
             : const SizedBox.shrink(),
         Align(
             alignment: Alignment.center,
@@ -341,8 +345,7 @@ class DailyGoalEntries extends StatelessWidget {
       final study = entry.key;
       final data = entry.value;
 
-      final displayText = "${study.name}: ${data.completed}/${data.target}"
-          "${entries.length > 1 && i != entries.length - 1 ? ' | ' : ''}";
+      final displayText = "${study.name}: ${data.completed}/${data.target}";
 
       final color = study.color ?? CustomColors.productNormal;
       final icon = determineDiaryIcon(data.diaries.first);
@@ -371,7 +374,7 @@ class DailyGoalEntries extends StatelessWidget {
 
     return Wrap(
       alignment: WrapAlignment.center,
-      spacing: 0.0,
+      spacing: 16.0,
       runSpacing: 4.0,
       children: entryWidgets,
     );

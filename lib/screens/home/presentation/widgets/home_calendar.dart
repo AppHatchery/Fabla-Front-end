@@ -131,18 +131,6 @@ class _StudyCalendarState extends State<StudyCalendar> {
                               )),
                         ),
                       ),
-                      Expanded(
-                        flex: 2,
-                        child: _WordSafeText(
-                          "Study Calendar",
-                          style: CustomTypography().titleLarge(
-                              color: CustomColors.productNormalActive),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                      const Expanded(
-                        child: SizedBox(),
-                      )
                     ],
                   ),
                   //Days active
@@ -589,11 +577,11 @@ class _StudyCalendarState extends State<StudyCalendar> {
     );
 
     if (selected.isBefore(today)) {
-      return "Past entries";
+      return "Past diaries";
     } else if (selected.isAtSameMomentAs(today)) {
-      return "Today's entries";
+      return "Today's diaries";
     } else {
-      return "Upcoming entries";
+      return "Upcoming diaries";
     }
   }
 }
@@ -603,9 +591,8 @@ class _StudyCalendarState extends State<StudyCalendar> {
 class _WordSafeText extends StatelessWidget {
   final String text;
   final TextStyle style;
-  final TextAlign? textAlign;
 
-  const _WordSafeText(this.text, {required this.style, this.textAlign});
+  const _WordSafeText(this.text, {required this.style});
 
   @override
   Widget build(BuildContext context) {
@@ -613,7 +600,6 @@ class _WordSafeText extends StatelessWidget {
       builder: (context, constraints) => Text(
         text,
         style: style,
-        textAlign: textAlign,
         textScaler:
             getWordSafeTextScaler(context, text, style, constraints.maxWidth),
       ),

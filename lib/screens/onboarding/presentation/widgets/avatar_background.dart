@@ -16,6 +16,14 @@ class AvatarBackground extends StatefulWidget {
   final String? stateMachineName;
   final void Function(RiveWidgetController)? onControllerReady;
 
+  /// Drawn over the animation, in the space between the top of the page and
+  /// the white sheet, e.g. a speech bubble for Fabio.
+  final Widget? avatarOverlay;
+
+  /// Slides the animation sideways by this fraction of the page width
+  /// (negative is left), e.g. to make room for [avatarOverlay].
+  final double avatarShiftX;
+
   const AvatarBackground({
     super.key,
     required this.children,
@@ -30,6 +38,8 @@ class AvatarBackground extends StatefulWidget {
     required this.onContinue,
     this.stateMachineName,
     this.onControllerReady,
+    this.avatarOverlay,
+    this.avatarShiftX = 0,
   });
 
   @override
@@ -107,6 +117,15 @@ class _AvatarBackgroundState extends State<AvatarBackground> {
       child: Stack(
         children: [
           _buildAvatarLayer(),
+          if (widget.avatarOverlay != null &&
+              _animationHeight * widget.foregroundHeight > 10)
+            Positioned(
+              top: 10,
+              left: 0,
+              right: 0,
+              height: _animationHeight * widget.foregroundHeight - 10,
+              child: widget.avatarOverlay!,
+            ),
           _buildForegroundLayer(),
         ],
       ),
@@ -116,8 +135,8 @@ class _AvatarBackgroundState extends State<AvatarBackground> {
   Widget _buildAvatarLayer() {
     return Positioned(
       top: 10,
-      left: 0,
-      right: 0,
+      left: widget.width * widget.avatarShiftX,
+      right: -widget.width * widget.avatarShiftX,
       child: widget.avatarType == "image"
           ? Image.asset(widget.image, width: widget.width)
           : SizedBox(

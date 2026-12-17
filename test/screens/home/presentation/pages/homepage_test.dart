@@ -198,7 +198,7 @@ void main() {
 
         expect(find.byType(FreeDayWidget), findsOneWidget);
         expect(find.byType(EndStateWidget), findsNothing);
-        expect(find.text("Today's Entries"), findsOneWidget);
+        expect(find.text("Today's Diaries"), findsOneWidget);
       },
     );
 

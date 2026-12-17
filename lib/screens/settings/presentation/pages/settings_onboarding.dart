@@ -56,7 +56,7 @@ class _SettingsOnboardingState extends State<SettingsOnboarding> {
             fit: BoxFit.scaleDown,
             child: Text(
               textScaler: getAdaptiveTextScaler(context),
-              "Participant Details",
+              "Onboarding Details",
               style: CustomTypography().titleLarge(),
             ),
           ),

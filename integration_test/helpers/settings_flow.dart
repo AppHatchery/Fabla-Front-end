@@ -20,7 +20,7 @@ Future<void> settingsFlow(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 2));
 
   // View participant details
-  await tester.tap(find.text("Onboarding Survey"));
+  await tester.tap(find.text("Onboarding Details"));
   await tester.pump(const Duration(seconds: 2));
 
   // Question 1 - TextField

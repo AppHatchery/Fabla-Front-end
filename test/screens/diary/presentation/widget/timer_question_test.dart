@@ -129,7 +129,7 @@ class _TimerQuestionStandInState extends State<TimerQuestionStandIn> {
           children: [
             const Row(
               children: [
-                Flexible(child: Text('Time Length')),
+                Flexible(child: Text('Timer Duration')),
               ],
             ),
             const SizedBox(height: 8),
@@ -184,7 +184,7 @@ void main() {
         await tester.pumpWidget(createTimerWidget());
 
         // Check if the time length label is displayed
-        expect(find.text('Time Length'), findsOneWidget);
+        expect(find.text('Timer Duration'), findsOneWidget);
 
         // Check if the duration is displayed correctly (0 min 10 sec)
         expect(find.text('0 min 10 sec'), findsOneWidget);
@@ -246,7 +246,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Should show the time picker modal
-      expect(find.text('Time Length'), findsAtLeast(1));
+      expect(find.text('Timer Duration'), findsAtLeast(1));
       expect(find.text('SAVE'), findsOneWidget);
       expect(find.text('min'), findsOneWidget);
       expect(find.text('sec'), findsOneWidget);
@@ -256,7 +256,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Should close the time picker modal
-      expect(find.text('Time Length'), findsOneWidget);
+      expect(find.text('Timer Duration'), findsOneWidget);
       expect(find.text('SAVE'), findsNothing);
       expect(find.text('min'), findsNothing);
       expect(find.text('sec'), findsNothing);

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:audio_diaries_flutter/core/usecases/page_timer.dart';
+import 'package:audio_diaries_flutter/core/utils/fruit_name.dart';
 import 'package:audio_diaries_flutter/screens/onboarding/domain/entities/participant.dart';
 import 'package:audio_diaries_flutter/screens/onboarding/presentation/cubit/setup/setup_cubit.dart';
 import 'package:audio_diaries_flutter/screens/onboarding/presentation/widgets/avatar_background.dart';
@@ -27,6 +28,13 @@ class _ParticipantDetailsPageState extends State<ParticipantDetailsPage>
     with WidgetsBindingObserver {
   late SetupCubit setupCubit;
   BooleanInput? _lookDown;
+  RiveWidgetController? _fabio;
+
+  /// Set once Continue is pressed, so a second tap can't save twice.
+  bool _saving = false;
+
+  /// How long Fabio's "I'll call you ..." message stays up before moving on.
+  static const autoNameDelay = Duration(milliseconds: 2500);
 
   final TextEditingController controller = TextEditingController();
   late StreamSubscription<bool> keyboardSubscription;
@@ -137,6 +145,9 @@ class _ParticipantDetailsPageState extends State<ParticipantDetailsPage>
         if (state is SetupSuccess) {
           RouteService()
               .navigate(null, context: context, current: 'participant_details');
+        } else if (state is SetupError) {
+          // Let the participant try again.
+          _saving = false;
         }
       },
     );
@@ -197,9 +208,7 @@ class _ParticipantDetailsPageState extends State<ParticipantDetailsPage>
                             ? bottomPadding + 34
                             : (isIos ? 34 + 34 : 34)),
                     child: CustomFlatButton(
-                        onClick: () =>
-                            {track(timer.stop(), "Finished"), saveName()},
-                        text: "Continue"),
+                        onClick: () => onContinue(), text: "Continue"),
                   ),
                 ],
               ),
@@ -217,7 +226,7 @@ class _ParticipantDetailsPageState extends State<ParticipantDetailsPage>
         image: "",
         avatarType: "animation",
         animation: "assets/animations/onboarding/keyboard.riv",
-        onContinue: () => {track(timer.stop(), "Finished"), saveName()},
+        onContinue: () => onContinue(),
         children: [
           ParticipantName(
             controller: controller,
@@ -234,7 +243,7 @@ class _ParticipantDetailsPageState extends State<ParticipantDetailsPage>
         image: "",
         avatarType: "animation",
         animation: "assets/animations/onboarding/keyboard.riv",
-        onContinue: () => {track(timer.stop(), "Finished"), saveName()},
+        onContinue: () => onContinue(),
         children: [
           ParticipantName(
             controller: controller,
@@ -255,10 +264,11 @@ class _ParticipantDetailsPageState extends State<ParticipantDetailsPage>
         stateMachineName: "Animation_100",
         onControllerReady: (ctrl) {
           setState(() {
+            _fabio = ctrl;
             _lookDown = ctrl.stateMachine.boolean('Animation_1_Looks_Down');
           });
         },
-        onContinue: () => {track(timer.stop(), "Finished"), saveName()},
+        onContinue: () => onContinue(),
         children: [
           ParticipantName(
             controller: controller,
@@ -272,11 +282,41 @@ class _ParticipantDetailsPageState extends State<ParticipantDetailsPage>
     setupCubit.load();
   }
 
-  void saveName() {
-    if (controller.text.isNotEmpty) {
-      final lastNonSpaceIndex = controller.text.lastIndexOf(RegExp(r'[^ ]'));
-      final name = controller.text.substring(0, lastNonSpaceIndex + 1);
-      setupCubit.updateParticipant(name);
+  /// Saves the typed name. With nothing typed, Fabio picks a name such as
+  /// "Happy Banana", says so in his speech bubble, and moves on after
+  /// [autoNameDelay] so the participant can read it.
+  Future<void> onContinue() async {
+    if (_saving) return;
+    final typed = controller.text.trim();
+    if (typed.isNotEmpty) {
+      _saving = true;
+      track(timer.stop(), "Finished");
+      setupCubit.updateParticipant(typed);
+      return;
+    }
+
+    _saving = true;
+    final name = randomFruitName();
+    FocusScope.of(context).unfocus();
+    controller.text = name;
+    _sayToParticipant("No worries, I'll call you $name!");
+    track(timer.stop(), "Auto Name");
+
+    await Future.delayed(autoNameDelay);
+    if (!mounted) return;
+    setupCubit.updateParticipant(name);
+  }
+
+  /// Replaces the question in Fabio's speech bubble with [message].
+  void _sayToParticipant(String message) {
+    final artboard = _fabio?.artboard;
+    if (artboard == null) return;
+    // ignore: deprecated_member_use
+    for (final run in artboard.textRuns) {
+      if (run.text.toLowerCase().contains('call you') ||
+          run.text.toLowerCase().contains('called')) {
+        run.text = message;
+      }
     }
   }
 

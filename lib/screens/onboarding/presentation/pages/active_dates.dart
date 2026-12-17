@@ -1,9 +1,7 @@
 import 'dart:async' show unawaited;
 
-
 import 'package:audio_diaries_flutter/core/usecases/page_timer.dart';
 import 'package:audio_diaries_flutter/core/utils/quickstart_handler.dart';
-import 'package:audio_diaries_flutter/screens/diary/presentation/widgets/custom_calender.dart';
 import 'package:audio_diaries_flutter/services/pendo_service.dart';
 import 'package:audio_diaries_flutter/services/route_service.dart';
 import 'package:audio_diaries_flutter/theme/components/buttons.dart';
@@ -18,6 +16,8 @@ import '../../../../theme/custom_typography.dart';
 import '../../domain/entities/participant.dart';
 import '../cubit/setup/setup_cubit.dart';
 import '../widgets/avatar_background.dart';
+import '../widgets/fabio_speech_bubble.dart';
+import '../widgets/study_calendar_picture.dart';
 
 class ActiveDatesPage extends StatefulWidget {
   const ActiveDatesPage({super.key});
@@ -156,29 +156,27 @@ class _ActiveDatesPageState extends State<ActiveDatesPage>
                                 "assets/animations/onboarding/active_dates.riv",
                             scrollable: false,
                             stateMachineName: 'Animation_12',
-                            foregroundHeight: 0.6,
+                            foregroundHeight: fabioSpaceRatio,
+                            avatarShiftX: -0.24,
+                            avatarOverlay: fabioSays(width,
+                                "All set ${participant.name}, here is your study schedule!"),
                             onContinue: () => navigateToNextPage(context),
                             children: [
                               Text(
-                                "Study Plan",
+                                "Study at a Glance",
                                 style: CustomTypography().titleLarge(),
                               ),
                               const SizedBox(
                                 height: 12,
                               ),
-                              Text(
-                                "All set ${participant.name}, here is your study schedule",
-                                style: CustomTypography().titleMedium(
-                                    color: CustomColors.textNormalContent),
-                              ),
+                              const StudyCalendarPicture(),
                               const SizedBox(
-                                height: 12,
+                                height: 24,
                               ),
-                              description(),
-                              const SizedBox(
-                                height: 12,
+                              const Padding(
+                                padding: EdgeInsets.only(left: 8),
+                                child: StudyCalendarLegend(),
                               ),
-                              const CustomCalender(),
                             ]),
                       ),
                     ],
@@ -199,6 +197,27 @@ class _ActiveDatesPageState extends State<ActiveDatesPage>
                   onClick: () => navigateToNextPage(context), text: "Continue"),
             )
           ],
+        ),
+      ),
+    );
+  }
+
+  /// How far down the animation the white sheet starts. Leaves room above it
+  /// for Fabio and his speech bubble.
+  static const double fabioSpaceRatio = 0.72;
+
+  /// Fabio's speech bubble, to the right of where he peeks in.
+  Widget fabioSays(double width, String text) {
+    return Padding(
+      padding: EdgeInsets.only(left: width * 0.36, right: 16, bottom: 8),
+      child: LayoutBuilder(
+        builder: (context, constraints) => FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.bottomLeft,
+          child: SizedBox(
+            width: constraints.maxWidth,
+            child: FabioSpeechBubble(text: text),
+          ),
         ),
       ),
     );
@@ -225,23 +244,5 @@ class _ActiveDatesPageState extends State<ActiveDatesPage>
     // reaches the homepage, so the URLs are cached by the time the
     // quickstart modal or Settings > Quickstart need them.
     unawaited(QuickstartHandler().ensureVideosCached());
-  }
-
-  Widget description() {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: ShapeDecoration(
-        color: CustomColors.productLightBackground,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-      ),
-      child: Text(
-        "A blue dot on the calendar indicates at least one survey is scheduled for that date.",
-        style: CustomTypography()
-            .bodyLarge(color: CustomColors.textSecondaryContent),
-        // textScaleFactor: 3.0,
-      ),
-    );
   }
 }
