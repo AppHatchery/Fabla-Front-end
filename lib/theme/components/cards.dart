@@ -5,6 +5,7 @@ import 'package:audio_diaries_flutter/core/usecases/homepage.dart';
 import 'package:audio_diaries_flutter/screens/diary/data/bulk_submission.dart';
 import 'package:audio_diaries_flutter/screens/diary/domain/entities/recording.dart';
 import 'package:audio_diaries_flutter/screens/diary/domain/repository/diary_repository.dart';
+import 'package:audio_diaries_flutter/services/crashlytics_service.dart';
 import 'package:audio_diaries_flutter/screens/diary/presentation/pages/bulk_submission.dart';
 import 'package:audio_diaries_flutter/screens/diary/presentation/widgets/review_diary.dart';
 import 'package:audio_diaries_flutter/screens/home/data/study.dart';
@@ -25,6 +26,51 @@ import '../../screens/diary/data/diary.dart';
 import '../custom_icons.dart';
 import '../resources/strings.dart';
 
+/// Whether [now] falls on a day that a weekly diary does not run.
+///
+/// A null or empty [DiaryModel.activeDays] means the diary runs every day.
+/// This matches the home screen rule that decides whether the card is listed
+/// (homepage.dart), so a listed card is never greyed out for its active days.
+bool isOutsideActiveDays(DiaryModel diary, DateTime now) {
+  final days = diary.activeDays;
+  return days != null && days.isNotEmpty && !days.contains(now.weekday);
+}
+
+/// Shown when tapping a diary card fails before the diary can open.
+const String diaryOpenFailedMessage =
+    "We couldn't open this diary. Please try again, or contact your study team if this keeps happening.";
+
+/// Shown when the diary opens, but at its first question instead of where the
+/// participant left off.
+const String diaryResumeFailedMessage =
+    "We couldn't find where you left off, so this diary starts from the first question.";
+
+/// Shows [message] as a warning toast at the bottom of the screen.
+void showDiaryCardToast(BuildContext context, String message) {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  if (messenger == null) return;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(
+      content: Row(
+        spacing: 8,
+        children: [
+          const Icon(Icons.error_outline, color: CustomColors.warningActive),
+          Expanded(
+            child: Text(
+              message,
+              style: CustomTypography().bodyMedium(
+                  color: CustomColors.warningActive, weight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+      backgroundColor: CustomColors.warningFill,
+      behavior: SnackBarBehavior.floating,
+      duration: const Duration(seconds: 4),
+    ));
+}
+
 /// Diary Card
 ///
 /// This is the card that is displayed on the homescreen.
@@ -33,11 +79,17 @@ class DiaryCard extends StatefulWidget {
   final ValueChanged<bool> refresh;
   final String pageName;
 
+  /// Works out which question to resume the diary at. Defaults to
+  /// [DiaryRepository.getIndexOfLastAnsweredPrompt]; tests replace it.
+  @visibleForTesting
+  final Future<int> Function(DiaryModel diary)? resumeIndex;
+
   const DiaryCard(
       {super.key,
       required this.diary,
       required this.refresh,
-      required this.pageName});
+      required this.pageName,
+      this.resumeIndex});
 
   @override
   State<DiaryCard> createState() => _DiaryCardState();
@@ -61,10 +113,10 @@ class _DiaryCardState extends State<DiaryCard> {
   void getStudyName() async {
     final repository = DiaryRepository();
     final _study = await repository.getStudy(widget.diary!.studyID);
-    if (mounted) {
+    if (mounted && _study != null) {
       setState(() {
         study = _study;
-        color = _study!.color!;
+        color = _study.color ?? color;
       });
     }
   }
@@ -77,7 +129,7 @@ class _DiaryCardState extends State<DiaryCard> {
     if (diary.status == DiaryStatus.submitted) return false;
 
     // If a weekly diary and today is not part of the active days of the diary
-    if (diary.activeDays != null && !diary.activeDays!.contains(now.weekday)) {
+    if (isOutsideActiveDays(diary, now)) {
       if (mounted) {
         setState(() {
           diary.status = DiaryStatus.missed;
@@ -187,7 +239,22 @@ class _DiaryCardState extends State<DiaryCard> {
     );
   }
 
-  void navigateToDiary(BuildContext context) async {
+  /// Opens the diary for a tap on the card. Any failure is reported to
+  /// Crashlytics and shown to the participant as a toast, so a tap never
+  /// fails silently.
+  Future<void> navigateToDiary(BuildContext context) async {
+    try {
+      await _openDiary(context);
+    } catch (e, stackTrace) {
+      CrashlyticsService().recordError(e, stackTrace,
+          reason: 'DiaryCard: could not open diary ${widget.diary?.id}');
+      if (context.mounted) {
+        showDiaryCardToast(context, diaryOpenFailedMessage);
+      }
+    }
+  }
+
+  Future<void> _openDiary(BuildContext context) async {
     if (widget.diary!.status == DiaryStatus.complete) {
       Navigator.pushNamed(context, '/DiarySummaryPage',
           arguments: widget.diary);
@@ -207,9 +274,21 @@ class _DiaryCardState extends State<DiaryCard> {
                 children: [ReviewDiary(diary: widget.diary!)],
               ));
     } else {
-      final repository = DiaryRepository();
-      final index =
-          await repository.getIndexOfLastAnsweredPrompt(widget.diary!);
+      // The resume place is a convenience: if it cannot be worked out, open
+      // the diary from its start rather than leave the tap doing nothing.
+      int index = 0;
+      try {
+        final resumeIndex = widget.resumeIndex ??
+            DiaryRepository().getIndexOfLastAnsweredPrompt;
+        index = await resumeIndex(widget.diary!);
+      } catch (e, stackTrace) {
+        CrashlyticsService().recordError(e, stackTrace,
+            reason: 'DiaryCard: resume index for diary ${widget.diary!.id}');
+        if (context.mounted) {
+          showDiaryCardToast(context, diaryResumeFailedMessage);
+        }
+      }
+      if (!context.mounted) return;
       final results = await Navigator.of(context).pushNamed("/NewDiaryPage",
           arguments: {'diary': widget.diary, 'index': index});
 

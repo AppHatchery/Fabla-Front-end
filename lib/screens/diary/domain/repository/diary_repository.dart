@@ -655,14 +655,21 @@ class DiaryRepository {
   //   return tags;
   // }
 
+  /// Where to resume [diary]: the place of its last answered prompt in
+  /// `diary.prompts`, which is how NewDiaryPage reads it (conditional prompts
+  /// included, since NewDiaryPage maps a hidden one onto the visible ones).
+  /// 0 when nothing is answered.
   Future<int> getIndexOfLastAnsweredPrompt(DiaryModel diary) async {
-    final promptRepository = PromptRepository();
-    final prompts = await promptRepository.loadAll(diary);
+    final prompts = PromptRepository().loadAllWithAnswers(diary);
+    final answeredIds = {
+      for (final prompt in prompts)
+        if (prompt.answer != null) prompt.id
+    };
 
-    // Find the index of the last answered prompt
-    final index = prompts.lastIndexWhere((prompt) => prompt.answer != null);
+    // Count places in diary.prompts; fall back to question order without them.
+    final order = diary.prompts.isNotEmpty ? diary.prompts : prompts;
+    final index = order.lastIndexWhere((p) => answeredIds.contains(p.id));
 
-    // If no prompts are answered, return 0, else return index
     return index == -1 ? 0 : index;
   }
 

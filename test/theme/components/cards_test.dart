@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:audio_diaries_flutter/core/utils/audioPlayer.dart';
 import 'package:audio_diaries_flutter/core/utils/statuses.dart';
+import 'package:audio_diaries_flutter/screens/diary/data/diary.dart';
 import 'package:audio_diaries_flutter/theme/components/cards.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -496,6 +497,120 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(tester.widget<Text>(find.byType(Text)).data, isEmpty);
+    });
+  });
+
+  // -------------------------------------------------------------------
+  // Diary card: active days and the open-failure toast
+  // -------------------------------------------------------------------
+  group('isOutsideActiveDays', () {
+    // 17 Dec 2026 is a Thursday (weekday 4).
+    final thursday = DateTime(2026, 12, 17, 12);
+
+    DiaryModel diaryWith(List<int>? activeDays) => DiaryModel(
+          id: 1,
+          studyID: 1,
+          name: 'Weekly',
+          prompts: const [],
+          tags: null,
+          status: DiaryStatus.idle,
+          due: thursday.add(const Duration(hours: 5)),
+          start: thursday.subtract(const Duration(hours: 1)),
+          entries: 1,
+          currentEntry: 0,
+          end: thursday.add(const Duration(days: 7)),
+          notifications: const [],
+          activeDays: activeDays,
+          submissions: null,
+          completions: null,
+        );
+
+    test('no active days means every day', () {
+      expect(isOutsideActiveDays(diaryWith(null), thursday), isFalse);
+    });
+
+    test('an empty list also means every day, as on the home screen', () {
+      expect(isOutsideActiveDays(diaryWith([]), thursday), isFalse);
+    });
+
+    test('a listed day is inside', () {
+      expect(isOutsideActiveDays(diaryWith([4]), thursday), isFalse);
+      expect(isOutsideActiveDays(diaryWith([1, 4, 7]), thursday), isFalse);
+    });
+
+    test('an unlisted day is outside', () {
+      expect(isOutsideActiveDays(diaryWith([1, 2, 3]), thursday), isTrue);
+      expect(isOutsideActiveDays(diaryWith([5]), thursday), isTrue);
+    });
+
+    test('Sunday is weekday 7', () {
+      final sunday = DateTime(2026, 12, 20, 12);
+      expect(isOutsideActiveDays(diaryWith([7]), sunday), isFalse);
+      expect(isOutsideActiveDays(diaryWith([0]), sunday), isTrue);
+    });
+  });
+
+  group('showDiaryCardToast', () {
+    Future<BuildContext> pumpHost(WidgetTester tester) async {
+      late BuildContext context;
+      await tester.pumpWidget(_wrap(Builder(builder: (c) {
+        context = c;
+        return const SizedBox();
+      })));
+      await tester.pump();
+      await tester.pump();
+      return context;
+    }
+
+    testWidgets('shows the message with a warning icon', (tester) async {
+      final context = await pumpHost(tester);
+      showDiaryCardToast(context, diaryOpenFailedMessage);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text(diaryOpenFailedMessage), findsOneWidget);
+      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    });
+
+    testWidgets('a second toast replaces the first', (tester) async {
+      final context = await pumpHost(tester);
+      showDiaryCardToast(context, diaryResumeFailedMessage);
+      await tester.pump();
+      showDiaryCardToast(context, diaryOpenFailedMessage);
+      await tester.pumpAndSettle();
+
+      expect(find.text(diaryResumeFailedMessage), findsNothing);
+      expect(find.text(diaryOpenFailedMessage), findsOneWidget);
+    });
+
+    testWidgets('goes away on its own', (tester) async {
+      final context = await pumpHost(tester);
+      showDiaryCardToast(context, diaryOpenFailedMessage);
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      expect(find.text(diaryOpenFailedMessage), findsNothing);
+    });
+
+    testWidgets('does nothing without a ScaffoldMessenger', (tester) async {
+      late BuildContext context;
+      await tester.pumpWidget(Directionality(
+        textDirection: TextDirection.ltr,
+        child: Builder(builder: (c) {
+          context = c;
+          return const SizedBox();
+        }),
+      ));
+
+      showDiaryCardToast(context, diaryOpenFailedMessage);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+
+    test('the messages tell the participant what happened', () {
+      expect(diaryOpenFailedMessage, contains("couldn't open this diary"));
+      expect(diaryResumeFailedMessage, contains('first question'));
     });
   });
 }

@@ -28,6 +28,10 @@ class PromptRepository {
   ///
   /// Returns:
   /// A PromptModel object representing the loaded prompt, associated with the current entry's answer.
+  ///
+  /// Always returns the prompt with [id], whatever its conditions: callers ask
+  /// for a specific prompt. Which prompts a diary shows is decided from the
+  /// whole diary, with [PromptModel.shouldShow] (see DiarySessionCubit).
   PromptModel load(DiaryModel diary, int id) {
     // Retrieve the prompt entity from the DAO
     final prompt = _promptDAO.getPrompt(id);
@@ -37,60 +41,8 @@ class PromptRepository {
 
     // Retrieve the answer associated with the current entry in the diary
     // and associate it with the loaded prompt model
-    final modelWithAnswer = model.copyWith(
+    return model.copyWith(
         answer: prompt.answers.elementAtOrNull(diary.currentEntry));
-
-    // Check conditions to determine if the prompt should be shown
-    if (modelWithAnswer.conditions != null &&
-        modelWithAnswer.conditions!.isNotEmpty) {
-      dev.log("Prompt No: ${modelWithAnswer.questionNumber} has conditions:",
-          name: "Prompt Repository - Load Prompt");
-
-      final answers =
-          _previousDiaryAnswers(diary, modelWithAnswer.questionNumber);
-
-      if (!modelWithAnswer.shouldShow(answers)) {
-        dev.log(
-            "Prompt : ${modelWithAnswer.question} will be hidden based on conditions.",
-            name: "Prompt Repository - Load Prompt");
-
-        // condition not met, go to next prompt
-        // ! check if there is a next prompt before calling load again
-        // ! to avoid infinite recursion
-        // TODO: Think of ways to optimize this recursive call
-
-        return load(diary, id + 1);
-      }
-    }
-
-    return modelWithAnswer;
-  }
-
-  /// Retrieves previous answers from the diary up to the current prompt.
-  /// This function collects answers from prompts that precede the current prompt
-  /// in the diary and returns them as a map.
-  ///
-  /// Parameters:
-  /// - [diary]: The diary model from which previous answers are to be retrieved.
-  /// - [currentPrompt]: The question number of the current prompt.
-  ///
-  /// Returns:
-  /// A map where the key is the question number and the value is the corresponding Answer object
-  Map<int, Answer> _previousDiaryAnswers(DiaryModel diary, int currentPrompt) {
-    final Map<int, Answer> answersMap = {};
-    final prompts = _promptDAO.getPrompts(id: diary.id);
-
-    for (var prompt in prompts) {
-      if (prompt.questionNumber < currentPrompt) {
-        final answer = prompt.answers.elementAtOrNull(diary.currentEntry);
-
-        if (answer != null) {
-          answersMap[prompt.questionNumber] = answer;
-        }
-      }
-    }
-
-    return answersMap;
   }
 
   /// Loads all prompts for a diary in one pass, returning models and an answers
@@ -123,15 +75,7 @@ class PromptRepository {
   }
 
   Future<List<PromptModel>> loadAll(DiaryModel diary) async {
-    final prompts = _promptDAO.getPrompts(id: diary.id);
-    final models =
-        prompts.map((prompt) => PromptModel.fromEntity(prompt)).toList();
-
-    final answered = models.map((prompt) {
-      return load(diary, prompt.id);
-    }).toList();
-
-    return answered;
+    return loadAllWithAnswers(diary);
   }
 
   /// Saves a response to a prompt in the diary.
